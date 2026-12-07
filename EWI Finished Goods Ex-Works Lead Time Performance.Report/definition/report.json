@@ -1,0 +1,208 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "Fluent2-CY26SU08",
+      "reportVersionAtImport": {
+        "visual": "2.12.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "publicCustomVisuals": [
+    "textSearchSlicerF85E2E78BE4A4D7D9F99ED75B5D71C85"
+  ],
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "Fluent2-CY26SU08",
+          "path": "BaseThemes/Fluent2-CY26SU08.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "00_lead-time-executive-review016200987531325484.png",
+          "path": "00_lead-time-executive-review016200987531325484.png",
+          "type": "Image"
+        },
+        {
+          "name": "01_fg-exworks-lead-time-tracke4320055533788464.png",
+          "path": "01_fg-exworks-lead-time-tracke4320055533788464.png",
+          "type": "Image"
+        },
+        {
+          "name": "02_fg-lead-time2599791787739746.png",
+          "path": "02_fg-lead-time2599791787739746.png",
+          "type": "Image"
+        },
+        {
+          "name": "03_fg-component-lead-time13211923952906046.png",
+          "path": "03_fg-component-lead-time13211923952906046.png",
+          "type": "Image"
+        },
+        {
+          "name": "04_lt-tracking-week-over-week9341760243207872.png",
+          "path": "04_lt-tracking-week-over-week9341760243207872.png",
+          "type": "Image"
+        },
+        {
+          "name": "05_lt-tracking-week-over-week-2326281575445316.png",
+          "path": "05_lt-tracking-week-over-week-2326281575445316.png",
+          "type": "Image"
+        },
+        {
+          "name": "06_costed-bom9404096381503345.png",
+          "path": "06_costed-bom9404096381503345.png",
+          "type": "Image"
+        },
+        {
+          "name": "07_costed-bom-detail8633779721102284.png",
+          "path": "07_costed-bom-detail8633779721102284.png",
+          "type": "Image"
+        },
+        {
+          "name": "08_glossary514990136228085.png",
+          "path": "08_glossary514990136228085.png",
+          "type": "Image"
+        },
+        {
+          "name": "AVG_vs_Median9244277919326469.png",
+          "path": "AVG_vs_Median9244277919326469.png",
+          "type": "Image"
+        },
+        {
+          "name": "budget563343842319518.png",
+          "path": "budget563343842319518.png",
+          "type": "Image"
+        },
+        {
+          "name": "check-out4431206770188211.png",
+          "path": "check-out4431206770188211.png",
+          "type": "Image"
+        },
+        {
+          "name": "daily-calendar12908695080564503.png",
+          "path": "daily-calendar12908695080564503.png",
+          "type": "Image"
+        },
+        {
+          "name": "daily-calendar7684747185465409.png",
+          "path": "daily-calendar7684747185465409.png",
+          "type": "Image"
+        },
+        {
+          "name": "East_West_Logo_124386648699590618.png",
+          "path": "East_West_Logo_124386648699590618.png",
+          "type": "Image"
+        },
+        {
+          "name": "exchange7524883607626305.png",
+          "path": "exchange7524883607626305.png",
+          "type": "Image"
+        },
+        {
+          "name": "fast-delivery048926528674403946.png",
+          "path": "fast-delivery048926528674403946.png",
+          "type": "Image"
+        },
+        {
+          "name": "fast-delivery16725152772377838.png",
+          "path": "fast-delivery16725152772377838.png",
+          "type": "Image"
+        },
+        {
+          "name": "fast-delivery4585197352645929.png",
+          "path": "fast-delivery4585197352645929.png",
+          "type": "Image"
+        },
+        {
+          "name": "lead-time8263493426430718.png",
+          "path": "lead-time8263493426430718.png",
+          "type": "Image"
+        },
+        {
+          "name": "S1_section-lead-time-analysis3554671122570934.png",
+          "path": "S1_section-lead-time-analysis3554671122570934.png",
+          "type": "Image"
+        },
+        {
+          "name": "S2_section-lead-time-change-mo3990564617334511.png",
+          "path": "S2_section-lead-time-change-mo3990564617334511.png",
+          "type": "Image"
+        },
+        {
+          "name": "S3_section-bom-cost-analysis3394444664886004.png",
+          "path": "S3_section-bom-cost-analysis3394444664886004.png",
+          "type": "Image"
+        },
+        {
+          "name": "step-badge-19363431411668753.png",
+          "path": "step-badge-19363431411668753.png",
+          "type": "Image"
+        },
+        {
+          "name": "step-badge-29122272402491846.png",
+          "path": "step-badge-29122272402491846.png",
+          "type": "Image"
+        },
+        {
+          "name": "step-badge-34284991618503323.svg",
+          "path": "step-badge-34284991618503323.svg",
+          "type": "Image"
+        },
+        {
+          "name": "threshold046493444567668685.png",
+          "path": "threshold046493444567668685.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  },
+  "linguisticSchemaSyncVersion": 2
+}

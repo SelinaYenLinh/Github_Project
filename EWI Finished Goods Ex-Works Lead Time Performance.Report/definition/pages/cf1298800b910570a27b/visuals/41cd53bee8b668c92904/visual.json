@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "41cd53bee8b668c92904",
+  "position": {
+    "x": 145.134328358209,
+    "y": 15.821390559639623,
+    "z": 1000,
+    "height": 26.430348258706466,
+    "width": 149.53233830845772,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "KEY INSIGHT",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "color": "#a0d1ff"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "bb0cb7a117be7b78934b"
+}

@@ -1,0 +1,202 @@
+table Project_Representative_FG
+	lineageTag: bd239905-bf8d-4033-bf2c-71b2243998a9
+
+	column 'Project Name'
+		dataType: string
+		lineageTag: f942cc2f-dc3b-4b90-bef2-5e65e76cc12f
+		summarizeBy: none
+		sourceColumn: Project Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FG Part Number'
+		dataType: string
+		lineageTag: b99cfd93-02e2-4182-8987-bd2216be55aa
+		summarizeBy: none
+		sourceColumn: FG Part Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Revenue'
+		dataType: int64
+		formatString: 0
+		lineageTag: dff72cd1-196a-4aff-886f-07f556a0a8ed
+		summarizeBy: sum
+		sourceColumn: Total Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Leadtime'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4808c0b2-ee16-466d-b983-704357c606bc
+		summarizeBy: sum
+		sourceColumn: Max Leadtime
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Project_Representative_FG = m
+		mode: import
+		source =
+				let
+				    // Nguồn dữ liệu
+				    RM = Dim_PartMaster_RM,
+				    FG = Dim_PartMaster_FG,
+				    RevenueSource = Dim_Part_Revenue,
+				    LeadtimeSource = Fact_FG_Leadtime,
+				
+				    // Gom Revenue theo PartNum để tránh LOOKUPVALUE lỗi khi có nhiều dòng
+				    RevenueByPart =
+				        Table.Group(
+				            RevenueSource,
+				            {"PartNum"},
+				            {
+				                {
+				                    "Revenue",
+				                    each List.Sum(List.RemoveNulls([SUMTotal_Revenue])),
+				                    type nullable number
+				                }
+				            }
+				        ),
+				
+				    // Lấy Leadtime lớn nhất theo FG Part Number
+				    LeadtimeByPart =
+				        Table.Group(
+				            LeadtimeSource,
+				            {"FG Part Number"},
+				            {
+				                {
+				                    "Leadtime",
+				                    each
+				                        let
+				                            Values = List.RemoveNulls([Leadtime])
+				                        in
+				                            if List.IsEmpty(Values) then null else List.Max(Values),
+				                    type nullable number
+				                }
+				            }
+				        ),
+				
+				    // Danh sách Project duy nhất từ bảng RM
+				    Projects =
+				        Table.Distinct(
+				            Table.SelectColumns(RM, {"Project Name"})
+				        ),
+				
+				    // Lọc FG theo từng Project, sau đó nối Revenue và Leadtime
+				    AddRepresentative =
+				        Table.AddColumn(
+				            Projects,
+				            "Representative",
+				            (ProjectRow) =>
+				                let
+				                    ProjectName = ProjectRow[Project Name],
+				
+				                    ProjectFG =
+				                        Table.SelectRows(
+				                            FG,
+				                            each [Project Name] = ProjectName
+				                        ),
+				
+				                    JoinRevenue =
+				                        Table.NestedJoin(
+				                            ProjectFG,
+				                            {"FG Part Number"},
+				                            RevenueByPart,
+				                            {"PartNum"},
+				                            "RevenueData",
+				                            JoinKind.LeftOuter
+				                        ),
+				
+				                    ExpandRevenue =
+				                        Table.ExpandTableColumn(
+				                            JoinRevenue,
+				                            "RevenueData",
+				                            {"Revenue"},
+				                            {"Revenue"}
+				                        ),
+				
+				                    RevenueNullToZero =
+				                        Table.ReplaceValue(
+				                            ExpandRevenue,
+				                            null,
+				                            0,
+				                            Replacer.ReplaceValue,
+				                            {"Revenue"}
+				                        ),
+				
+				                    JoinLeadtime =
+				                        Table.NestedJoin(
+				                            RevenueNullToZero,
+				                            {"FG Part Number"},
+				                            LeadtimeByPart,
+				                            {"FG Part Number"},
+				                            "LeadtimeData",
+				                            JoinKind.LeftOuter
+				                        ),
+				
+				                    ExpandLeadtime =
+				                        Table.ExpandTableColumn(
+				                            JoinLeadtime,
+				                            "LeadtimeData",
+				                            {"Leadtime"},
+				                            {"Leadtime"}
+				                        ),
+				
+				                    // Revenue dương được ưu tiên; sau đó Revenue, Leadtime,
+				                    // và FG Part Number tăng dần để phá hòa.
+				                    AddHasRevenue =
+				                        Table.AddColumn(
+				                            ExpandLeadtime,
+				                            "HasRevenue",
+				                            each if [Revenue] > 0 then 1 else 0,
+				                            Int64.Type
+				                        ),
+				
+				                    Sorted =
+				                        Table.Sort(
+				                            AddHasRevenue,
+				                            {
+				                                {"HasRevenue", Order.Descending},
+				                                {"Revenue", Order.Descending},
+				                                {"Leadtime", Order.Descending},
+				                                {"FG Part Number", Order.Ascending}
+				                            }
+				                        ),
+				
+				                    Selected =
+				                        Table.FirstN(Sorted, 1),
+				
+				                    Output =
+				                        Table.SelectColumns(
+				                            Selected,
+				                            {"FG Part Number", "Revenue", "Leadtime"}
+				                        ),
+				
+				                    Renamed =
+				                        Table.RenameColumns(
+				                            Output,
+				                            {
+				                                {"Revenue", "Total Revenue"},
+				                                {"Leadtime", "Max Leadtime"}
+				                            }
+				                        )
+				                in
+				                    Renamed,
+				            type table
+				        ),
+				
+				    // Mở rộng kết quả thành bảng phẳng
+				    Result =
+				        Table.ExpandTableColumn(
+				            AddRepresentative,
+				            "Representative",
+				            {"FG Part Number", "Total Revenue", "Max Leadtime"},
+				            {"FG Part Number", "Total Revenue", "Max Leadtime"}
+				        ),
+				  #"Changed column type" = Table.TransformColumnTypes(Result, {{"Total Revenue", Int64.Type}, {"Max Leadtime", Int64.Type}, {"FG Part Number", type text}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

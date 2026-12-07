@@ -1,0 +1,44 @@
+table 'Dim_LT Bucket'
+	lineageTag: 771e0acd-57b2-4939-a908-22ed9cbaad5b
+
+	column 'Ex''Work'
+		dataType: int64
+		formatString: 0
+		lineageTag: 395bb79b-2248-4cfa-8b29-271c2dceb2e7
+		summarizeBy: none
+		sourceColumn: Ex'Work
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'LT Bucket'
+		dataType: string
+		lineageTag: 61095813-92ef-464b-b5d7-3b9c6d73cd3d
+		summarizeBy: none
+		sourceColumn: LT Bucket
+		sortByColumn: 'LT Bucket Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'LT Bucket Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: de4fc337-0dd8-4620-8ccc-b2f16652fb94
+		summarizeBy: none
+		sourceColumn: LT Bucket Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dim_LT Bucket' = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query = "#(lf)#(lf)DROP TABLE IF EXISTS #NumberedCTEs;#(lf)WITH #(lf)Numbered_CTEs AS (#(lf)    SELECT 1 AS [Ex'Work]#(lf)#(lf)    UNION ALL#(lf)#(lf)    SELECT [Ex'Work] + 1#(lf)    FROM Numbered_CTEs#(lf)    WHERE [Ex'Work] < 1500#(lf))#(lf)#(lf)SELECT [Ex'Work] #(lf)INTO #NumberedCTEs#(lf)FROM Numbered_CTEs#(lf)OPTION (MAXRECURSION 0);#(lf)#(lf)#(lf)SELECT #(lf)    [Ex'Work],#(lf)    CASE#(lf)        WHEN [Ex'Work] > 0#(lf)         AND [Ex'Work] < 60#(lf)            THEN '0-60 days'#(lf)#(lf)        WHEN [Ex'Work] >= 60#(lf)         AND [Ex'Work] < 90#(lf)            THEN '60-90 days'#(lf)#(lf)        WHEN [Ex'Work] >= 90#(lf)         AND [Ex'Work] < 120#(lf)            THEN '90-120 days'#(lf)#(lf)        WHEN [Ex'Work] >= 120#(lf)         AND [Ex'Work] < 150#(lf)            THEN '120-150 days'#(lf)#(lf)        WHEN [Ex'Work] >= 150#(lf)         AND [Ex'Work] < 180#(lf)            THEN '150-180 days'#(lf)        #(lf)        WHEN [Ex'Work] >= 180#(lf)         AND [Ex'Work] < 240#(lf)            THEN '180-240 days'#(lf)        #(lf)        WHEN [Ex'Work] >= 240#(lf)         AND [Ex'Work] < 365#(lf)            THEN '240-365 days'#(lf)        #(lf)        WHEN [Ex'Work] >= 365#(lf)            THEN '> 365 days'#(lf)#(lf)        ELSE 'No Lead Time'#(lf)    END AS [LT Bucket],#(lf)#(lf)    CASE#(lf)        WHEN [Ex'Work] > 0 AND [Ex'Work] < 60 THEN 1#(lf)        WHEN [Ex'Work] >= 60 AND [Ex'Work] < 90 THEN 2#(lf)        WHEN [Ex'Work] >= 90 AND [Ex'Work] < 120 THEN 3#(lf)        WHEN [Ex'Work] >= 120 AND [Ex'Work] < 150 THEN 4#(lf)        WHEN [Ex'Work] >= 150 AND [Ex'Work] < 180 THEN 5#(lf)        WHEN [Ex'Work] >= 180 AND [Ex'Work] < 240 THEN 5#(lf)        WHEN [Ex'Work] >= 240 AND [Ex'Work] < 365 THEN 5#(lf)        WHEN [Ex'Work] >= 365 THEN 6#(lf)        ELSE 99#(lf)    END AS [LT Bucket Sort]#(lf)FROM#(lf)#NumberedCTEs#(lf)"])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

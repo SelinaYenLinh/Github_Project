@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "c2445f124099a5e0654b",
+  "position": {
+    "x": 1.0572139303482586,
+    "y": 10.572139303482587,
+    "z": 2000,
+    "height": 49.689054726368155,
+    "width": 1242.226368159204,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "LEAD TIME EXECUTIVE REVIEW",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontFamily": "Inter, Segoe UI, Arial, sans-serif",
+                      "fontSize": "29px",
+                      "color": "#08285c"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

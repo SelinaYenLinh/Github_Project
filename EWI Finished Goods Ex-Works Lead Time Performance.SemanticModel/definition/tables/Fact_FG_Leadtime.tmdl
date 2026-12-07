@@ -1,0 +1,146 @@
+table Fact_FG_Leadtime
+	lineageTag: fd98f489-c196-417f-a70e-d07bab4a1058
+
+	column 'FG Part Number'
+		dataType: string
+		lineageTag: 7c821160-2416-4ef8-9193-888a75312854
+		summarizeBy: none
+		sourceColumn: FG Part Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Leadtime
+		dataType: int64
+		formatString: 0
+		lineageTag: eadc89cf-96fe-4d51-8f0b-2bad0cb06c57
+		summarizeBy: sum
+		sourceColumn: Leadtime
+
+		annotation SummarizationSetBy = Automatic
+
+	column TransitTime
+		dataType: int64
+		formatString: 0
+		lineageTag: 51506813-0ef3-4d4b-9bae-4b2491e9f4ff
+		summarizeBy: sum
+		sourceColumn: TransitTime
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ex''Work'
+		dataType: int64
+		formatString: 0
+		lineageTag: 64deefc3-ec1f-47c3-a5d4-ee47cd9ece47
+		summarizeBy: none
+		sourceColumn: Ex'Work
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Production Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4105fae3-2b98-4c0e-9187-ea2e870adaee
+		summarizeBy: sum
+		sourceColumn: Production Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead Time W' = Fact_FG_Leadtime[Leadtime]/7
+		formatString: 0
+		lineageTag: 0e94ac99-b8c5-4906-8953-9fb4fa94c8bb
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'TransitTime W' = Fact_FG_Leadtime[TransitTime]/7
+		dataType: double
+		formatString: 0
+		lineageTag: 8094f605-7acb-4e88-adba-f9f4a68f32b9
+		summarizeBy: sum
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'Production Weeks' = 4
+		formatString: 0
+		lineageTag: 97bf99a1-1ff1-41d8-a3b4-1ef9760bf315
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ex''Work W' = Fact_FG_Leadtime[Ex'Work]/7
+		dataType: int64
+		lineageTag: 1c8d14f7-ecf6-4ee6-985a-b6923c771196
+		summarizeBy: sum
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Lead Time Bucket Date' =
+			
+			// Bucket theo ngày, cùng range với Dim_LT Bucket
+			VAR total_LeadTime_Days = Fact_FG_Leadtime[Ex'Work]
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( total_LeadTime_Days ) || total_LeadTime_Days <= 0, " ",
+			        total_LeadTime_Days < 60,  "0-60 days",
+			        total_LeadTime_Days < 90,  "60-90 days",
+			        total_LeadTime_Days < 120, "90-120 days",
+			        total_LeadTime_Days < 150, "120-150 days",
+			        total_LeadTime_Days < 180, "150-180 days",
+			        total_LeadTime_Days < 240, "180-240 days",
+			        total_LeadTime_Days < 365, "240-365 days",
+			        "> 365 days"
+			    )
+		lineageTag: dee5a017-6286-4d5f-aae8-bb9a61ed830f
+		summarizeBy: none
+		sortByColumn: 'Lead Time Bucket Date Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead Time Bucket Date Sort' =
+			
+			// Cùng gốc với Lead Time Bucket để thứ tự luôn khớp nhãn
+			VAR total_LeadTime_Days = Fact_FG_Leadtime[Ex'Work]
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( total_LeadTime_Days ) || total_LeadTime_Days <= 0, 99,
+			        total_LeadTime_Days < 60,  1,
+			        total_LeadTime_Days < 90,  2,
+			        total_LeadTime_Days < 120, 3,
+			        total_LeadTime_Days < 150, 4,
+			        total_LeadTime_Days < 180, 5,
+			        total_LeadTime_Days < 240, 6,
+			        total_LeadTime_Days < 365, 7,
+			        8
+			    )
+		formatString: 0
+		lineageTag: aee7fd85-1f09-4a83-8ee0-6ecc4c8c6774
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_FG_Leadtime = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query = "#(lf)-- CREATE OR ALTER PROCEDURE dbo.sp_EWI_BOM_Leadtime_Snapshot AS#(lf)-- CREATE OR ALTER PROCEDURE dbo.sp_EWI_BOM_Leadtime_Snapshot AS#(lf)WITH#(lf)-- //SECTION CTE_PrimaryVendor#(lf)CTE_PrimaryVendor AS (#(lf)    -- Vendor chính của từng part, lấy từ PartPlant (theo code tham khảo)#(lf)    SELECT#(lf)        pp.Company#(lf)        , pp.PartNum#(lf)        , pp.VendorNum              AS PrimaryVendorNum#(lf)    FROM#(lf)        KineticLive.Erp.PartPlant pp WITH (NOLOCK)#(lf)    WHERE#(lf)        pp.Company = 'EWI'#(lf))#(lf)-- // !SECTION#(lf),#(lf)#(lf)-- //SECTION CTE_SupplierPart#(lf)CTE_SupplierPart AS (#(lf)    SELECT#(lf)        xvd.Company#(lf)        , xvd.PartNum#(lf)        , xvd.VendorNum#(lf)        , MAX(xvd.VendPartNum)      AS VendPartNum#(lf)        , MAX(xvd.LeadTime)         AS SupplierPartLeadtime#(lf)    FROM#(lf)        KineticLive.Erp.PartXRefVend xvd WITH (NOLOCK)#(lf)    WHERE#(lf)        xvd.Company = 'EWI'#(lf)        AND ISNULL(LTRIM(RTRIM(xvd.VendPartNum)), '') <> ''#(lf)    GROUP BY#(lf)        xvd.Company#(lf)        , xvd.PartNum#(lf)        , xvd.VendorNum#(lf))#(lf)-- // !SECTION#(lf),#(lf)#(lf)-- //SECTION CTE_Leadtime#(lf)CTE_Leadtime AS (#(lf)    SELECT#(lf)        PartNum#(lf)        , VendorNum#(lf)        , VendPartNum#(lf)        , EpicorLeadtime#(lf)        , SupplierPartLeadtime#(lf)        , Leadtime#(lf)        , TransitTime#(lf)        , EffectiveDate#(lf)    FROM (#(lf)        SELECT#(lf)            vp.PartNum#(lf)            , vp.VendorNum#(lf)            , sp.VendPartNum#(lf)            , vp.LeadTime               AS EpicorLeadtime#(lf)            , sp.SupplierPartLeadtime#(lf)            , CASE#(lf)                WHEN sp.VendPartNum IS NOT NULL THEN sp.SupplierPartLeadtime#(lf)                ELSE vp.LeadTime#(lf)              END                       AS Leadtime#(lf)            , vp.TransitTime_c          AS TransitTime#(lf)            , vp.EffectiveDate#(lf)            , ROW_NUMBER() OVER (#(lf)                PARTITION BY vp.PartNum#(lf)                ORDER BY CASE WHEN vp.ExpirationDate IS NULL THEN 0 ELSE 1 END, vp.EffectiveDate DESC#(lf)              )                         AS RN#(lf)        FROM#(lf)            KineticLive.dbo.VendPart vp WITH (NOLOCK)#(lf)            -- //NOTE Vendor chính#(lf)            INNER JOIN CTE_PrimaryVendor pv ON#(lf)                vp.Company = pv.Company#(lf)                AND vp.PartNum = pv.PartNum#(lf)                AND vp.VendorNum = pv.PrimaryVendorNum#(lf)            -- //NOTE Supplier Part#(lf)            LEFT JOIN CTE_SupplierPart sp ON#(lf)                vp.Company = sp.Company#(lf)                AND vp.PartNum = sp.PartNum#(lf)                AND vp.VendorNum = sp.VendorNum#(lf)        WHERE#(lf)            vp.Company = 'EWI'#(lf)            AND vp.PartNum LIKE 'V%'#(lf)            -- AND vp.PartNum = 'V800010102'#(lf)    ) t#(lf)    WHERE#(lf)        RN = 1 -- chỉ lấy bản ghi có EffectiveDate mới nhất của vendor chính#(lf)),#(lf)#(lf)-- -- SELECT * FROM CTE_Leadtime#(lf)#(lf)CTE_MOQ AS (#(lf)            SELECT#(lf)                vp.PartNum,#(lf)                vp.VendorNum,#(lf)                vp.BreakQty AS MOQ,#(lf)                MAX(vp.EffectiveDate) AS MOQEffectiveDate#(lf)            FROM#(lf)                KineticLive.dbo.VendPBrk vp#(lf)            WHERE#(lf)                vp.Company = 'EWI'#(lf)                AND vp.PartNum LIKE 'V%'#(lf)            GROUP BY #(lf)                vp.PartNum,#(lf)                vp.VendorNum,#(lf)                vp.BreakQty#(lf))#(lf)#(lf)-- INSERT INTO dbo.EWI_BOM_Leadtime_Snapshot (TLA, Component, Leadtime, TransitTime, ProductionDays, [Ex'Work])#(lf)SELECT#(lf)    -- Comp.Customer,#(lf)    -- Comp.ProjectName,#(lf)    -- Comp.PartDescription AS Component_Description,#(lf)    -- C.PartDescription AS TLA_Description,#(lf)    b.TLA,#(lf)    -- b.Component,#(lf)    MAX(Comp.Leadtime) AS Leadtime,#(lf)    MAX(Comp.TransitTime) AS TransitTime,#(lf)    4*7 AS ProductionDays,#(lf)    MAX(Comp.Leadtime) + MAX(Comp.TransitTime) + 4*7 AS [Ex'Work]#(lf)FROM#(lf)    [REPORT_DB].[dbo].[EWI_BOM_Exclude_BOO_Exploded] b#(lf)    LEFT JOIN CTE_Leadtime Comp ON b.Component = Comp.PartNum#(lf)    LEFT JOIN CTE_MOQ moq ON b.Component = moq.PartNum AND Comp.VendorNum = moq.VendorNum#(lf)    LEFT JOIN CTE_Leadtime C ON b.TLA = C.PartNum#(lf)    -- //NOTE Part Description TLA#(lf)    LEFT JOIN KineticLive.Erp.Part p_TLA WITH (NOLOCK) ON#(lf)        p_TLA.Company = 'EWI'#(lf)        AND p_TLA.PartNum = b.TLA#(lf)WHERE#(lf)    -- b.TLA = 'V152630094' AND #(lf)    b.TLA <> 'V0000'#(lf)    AND substring(b.TLA, 6, 1) IN ('3', '4')#(lf)    AND b.TLA LIKE 'V%'#(lf)    AND b.Component <> 'V0000'#(lf)    AND b.Component LIKE 'V%'#(lf)    AND B.[Part_TypeCode] = 'P'#(lf)    -- AND b.Component = 'V045210316'#(lf)    AND ISNULL(p_TLA.PartDescription, '') NOT LIKE '%Obsolete%'#(lf)    -- AND b.TLA ='V139830095'#(lf)GROUP BY#(lf)    TLA#(lf)    -- Component#(lf)    -- Comp.Customer,#(lf)    -- Comp.ProjectName,#(lf)    -- Comp.PartDescription,#(lf)    -- C.PartDescription#(lf)#(lf)-- SELECT * FROM dbo.EWI_BOM_Leadtime_Snapshot#(lf)-- WHERE SnapshotAt >= CAST(GETDATE() AS DATE)#(lf)-- -- CREATE TABLE#(lf)-- CREATE TABLE dbo.EWI_BOM_Leadtime_Snapshot (#(lf)--     SnapshotID      BIGINT IDENTITY(1,1) NOT NULL,#(lf)--     SnapshotAt      DATETIME2(0)   NOT NULL #(lf)--         CONSTRAINT DF_BOMLT_SnapshotAt DEFAULT (SYSDATETIME()),#(lf)#(lf)--     -- Khóa nghiệp vụ#(lf)--     TLA             VARCHAR(50)    NOT NULL,#(lf)--     Component       VARCHAR(50)    NOT NULL,#(lf)#(lf)--     -- Leadtime#(lf)--     Leadtime        INT            NULL,#(lf)--     TransitTime     INT            NULL,#(lf)--     ProductionDays  INT            NULL,#(lf)--     [Ex'Work]       INT            NULL,#(lf)#(lf)--     CONSTRAINT PK_EWI_BOM_Leadtime_Snapshot #(lf)--         PRIMARY KEY CLUSTERED (SnapshotID)#(lf)-- );#(lf)#(lf)-- CREATE NONCLUSTERED INDEX IX_BOMLT_Snapshot_Key#(lf)--     ON dbo.EWI_BOM_Leadtime_Snapshot (SnapshotAt, TLA, Component);#(lf)#(lf)#(lf)-- SELECT * FROM [REPORT_DB].[dbo].[EWI_BOM_Exclude_BOO_Exploded] WHERE TLA = 'V178830017'#(lf)#(lf)-- SELECT * FROM dbo.EWI_BOM_Leadtime_Snapshot#(lf)#(lf)-- SELECT TOP 10 * FROM KineticLive.dbo.VendPart"]),
+				    #"Renamed Columns1" = Table.RenameColumns(Source,{{"ProductionDays", "Production Days"}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Renamed Columns1",{{"TLA", "FG Part Number"}})
+				in
+				  #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

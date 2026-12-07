@@ -1,0 +1,62 @@
+table Refreshtime
+	lineageTag: dd6be52a-8ae7-4620-9fde-b96184aa331b
+
+	column Site
+		dataType: string
+		lineageTag: 7fb5170a-c3d4-482a-a308-d953bb4d5018
+		summarizeBy: none
+		sourceColumn: Site
+
+		annotation SummarizationSetBy = Automatic
+
+	column Last_Refresh_Time
+		dataType: string
+		lineageTag: c771b69e-c18c-4826-aef5-cbc3551b8271
+		summarizeBy: none
+		sourceColumn: Last_Refresh_Time
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Refreshtime = m
+		mode: import
+		source =
+				let
+				    utcnow = DateTimeZone.UtcNow(),
+				    today = DateTime.Date(DateTimeZone.RemoveZone(utcnow)),
+				    yr = Date.Year(today),
+				
+				    // Calculate US DST window for current year
+				    march1 = #date(yr, 3, 1),
+				    nov1   = #date(yr, 11, 1),
+				    dstStart = Date.AddDays(march1, Number.Mod(7 - Date.DayOfWeek(march1, Day.Sunday), 7) + 7),
+				    dstEnd   = Date.AddDays(nov1,   Number.Mod(7 - Date.DayOfWeek(nov1,   Day.Sunday), 7)),
+				    isDST = today >= dstStart and today < dstEnd,
+				
+				    // Offsets and labels switch automatically
+				    wiOff = if isDST then -5 else -6,   wiTZ = if isDST then "CDT" else "CST",
+				    atOff = if isDST then -4 else -5,   atTZ = if isDST then "EDT" else "EST",
+				    jzOff = if isDST then -6 else -7,   jzTZ = if isDST then "MDT" else "MST",
+				
+				    Fmt = (offset as number, tz as text) as text =>
+				        DateTime.ToText(
+				            DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(utcnow, offset)),
+				            "dd-MMM-yyyy HH:mm",
+				            "en-US"
+				        ) & " " & tz,
+				
+				    source = #table(
+				        type table [Site = text, Last_Refresh_Time = text],
+				        {
+				            {"Wisconsin (USA)",       Fmt(wiOff, wiTZ)},
+				            {"Atlanta (USA)",         Fmt(atOff, atTZ)},
+				            {"Juárez (Mexico)",       Fmt(jzOff, jzTZ)},
+				            {"Ho Chi Minh (Vietnam)", Fmt(7, "ICT")}
+				        }
+				    )
+				in
+				    source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

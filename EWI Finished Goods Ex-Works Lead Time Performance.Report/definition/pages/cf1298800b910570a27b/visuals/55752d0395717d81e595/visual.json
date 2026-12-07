@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "55752d0395717d81e595",
+  "position": {
+    "x": 303.99100138341117,
+    "y": 65.9009896201211,
+    "z": 2000,
+    "height": 28.422200591246657,
+    "width": 207.000296445235,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "26 weeks Threshold",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "color": "#d64550"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "7141d9456ea5b38d3066"
+}

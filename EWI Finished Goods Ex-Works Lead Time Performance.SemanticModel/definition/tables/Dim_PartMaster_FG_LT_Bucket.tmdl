@@ -1,0 +1,74 @@
+table Dim_PartMaster_FG_LT_Bucket
+	lineageTag: b4c0decb-fcbc-40cc-9f71-df2dc4dd687f
+
+	column PartNum
+		dataType: string
+		lineageTag: 3c19febc-e0ef-4767-b9f9-628cf5f5f9bb
+		summarizeBy: none
+		sourceColumn: PartNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead Time'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b245656-2e87-42ab-8122-abad4a8e5b1b
+		summarizeBy: sum
+		sourceColumn: Lead Time
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Transit Time'
+		dataType: int64
+		formatString: 0
+		lineageTag: e474dfa8-e37e-4b82-8dad-acde3b5553a5
+		summarizeBy: sum
+		sourceColumn: Transit Time
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total LT'
+		dataType: int64
+		formatString: 0
+		lineageTag: de81d826-ecc6-46e3-ade6-7407a40d877b
+		summarizeBy: none
+		sourceColumn: Total LT
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'LT Bucket'
+		dataType: string
+		lineageTag: d2a16b01-cfe0-40ff-9a4d-dce41843b439
+		summarizeBy: none
+		sourceColumn: LT Bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'LT Bucket Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8616dcbe-38fa-49f4-80c3-f67669ef0ef0
+		summarizeBy: sum
+		sourceColumn: LT Bucket Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_PartMaster_FG_LT_Bucket = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query="select DISTINCT#(lf)        p1.PartNum#(lf)    from#(lf)        KineticLive.dbo.Part p1#(lf)    where#(lf)        p1.Company = 'EWI'#(lf)        and p1.partnum like 'V%'#(lf)        and p1.partnum <> 'V0000' "]),
+				    #"Merged Queries" = Table.NestedJoin(Source, {"PartNum"}, Dim_PartMaster_RM, {"PartNum"}, "Dim_BOM_Cost (2)", JoinKind.LeftOuter),
+				    #"Expanded Dim_BOM_Cost (2)" = Table.ExpandTableColumn(#"Merged Queries", "Dim_BOM_Cost (2)", {"Lead Time", "Transit Time"}, {"Lead Time", "Transit Time"}),
+				    #"Added Custom" = Table.AddColumn(#"Expanded Dim_BOM_Cost (2)", "Total LT", each [Lead Time]+[Transit Time]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Total LT", Int64.Type}}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Changed Type", {"Total LT"}, #"Dim_LT Bucket", {"Ex'Work"}, "Dim_LT Bucket", JoinKind.LeftOuter),
+				    #"Expanded Dim_LT Bucket" = Table.ExpandTableColumn(#"Merged Queries1", "Dim_LT Bucket", {"LT Bucket", "LT Bucket Sort"}, {"LT Bucket", "LT Bucket Sort"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Expanded Dim_LT Bucket", each ([LT Bucket Sort] <> null))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

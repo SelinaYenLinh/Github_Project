@@ -1,0 +1,64 @@
+table Dim_Part_IUM_Not_Set_Up
+	lineageTag: cb86fd33-44db-4f1a-9c26-152030555b98
+
+	column Component
+		dataType: string
+		lineageTag: fd2783d6-6e17-4eb6-948c-7a430ba70707
+		summarizeBy: none
+		sourceColumn: Component
+
+		annotation SummarizationSetBy = Automatic
+
+	column PartDescription
+		dataType: string
+		lineageTag: 0802caa9-815d-4aa1-8644-c68d9c8834e0
+		summarizeBy: none
+		sourceColumn: PartDescription
+
+		annotation SummarizationSetBy = Automatic
+
+	column UOM
+		dataType: string
+		lineageTag: 44c295d4-e27f-4fd0-b0ec-3ddc3b927b3e
+		summarizeBy: none
+		sourceColumn: UOM
+
+		annotation SummarizationSetBy = Automatic
+
+	column OUM_Measure
+		dataType: int64
+		formatString: 0
+		lineageTag: ff9ffca9-4e26-40a9-bfc4-1108b8551e0a
+		summarizeBy: sum
+		sourceColumn: OUM_Measure
+
+		annotation SummarizationSetBy = Automatic
+
+	column Convert_to_IUM
+		dataType: double
+		lineageTag: 7e79e666-1f55-4bd1-8bd9-706f2f1edefb
+		summarizeBy: sum
+		sourceColumn: Convert_to_IUM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Dim_Part_IUM_Not_Set_Up = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query="SELECT DISTINCT Component, PartDescription FROM [REPORT_DB].[dbo].[EWI_BOM_Exclude_BOO_Exploded]  #(lf)WHERE #(lf)(PartDescription LIKE '%M / Roll%' OR Component = 'V800010709') AND #(lf)Component LIKE 'V%' AND TLA LIKE 'V%' AND Part_InActive = 0 AND Part_PhantomBOM = 0#(lf)#(lf)#(lf)"]),
+				    #"Added Custom" = Table.AddColumn(Source, "UOM", each if [Component] = "V800010709" then "Roll" else Text.Trim(Text.BetweenDelimiters([PartDescription], " /", ")"))),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "OUM_Measure", each Text.BetweenDelimiters([PartDescription], "(", "M", {0, RelativePosition.FromEnd}, 0)),
+				    #"Replaced Value" = Table.ReplaceValue(#"Added Custom1","ROLL=610m)","610",Replacer.ReplaceText,{"OUM_Measure"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Replaced Value",{{"OUM_Measure", Int64.Type}, {"UOM", type text}}),
+				    #"Added Custom2" = Table.AddColumn(#"Changed Type", "Convert_to_IUM", each 1/[OUM_Measure]),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Convert_to_IUM", type number}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

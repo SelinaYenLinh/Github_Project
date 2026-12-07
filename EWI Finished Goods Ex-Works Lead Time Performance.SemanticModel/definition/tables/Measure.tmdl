@@ -1,0 +1,490 @@
+table Measure
+	lineageTag: 85ddd278-8532-4ab8-9916-c6dd15a9ec43
+
+	measure 'Display All Refresh Times' =
+			
+			"Ho Chi Minh, Vietnam: " &
+			LOOKUPVALUE('Refreshtime'[Last_Refresh_Time], 'Refreshtime'[Site], "Ho Chi Minh (Vietnam)")
+		lineageTag: d2835b69-fa3e-4fd2-ae1f-05b79f345df4
+
+	measure 'Max Leadtime' = MAX(Fact_FG_Leadtime[Ex'Work])
+		formatString: 0
+		lineageTag: 9cee22cf-3a61-4ea9-b8e8-ba7bc29a3148
+
+	measure 'Average FG Ex-Works Lead Time' = FORMAT(AVERAGE(Fact_FG_Leadtime[Ex'Work])/7, "#,##") & " Weeks"
+		lineageTag: 1cc045ca-2d37-42fa-969b-8f6778ce29c5
+
+	measure 'Longest FG Ex-Works Lead Time' = ```
+			FORMAT(CALCULATE(MAX(Fact_FG_Leadtime[Ex'Work]), ALLSELECTED(Dim_PartMaster_FG))/7, "#,##") & " Weeks"
+			// VAR _MaxLeadtime = CALCULATE(MAX(Fact_FG_Leadtime[Ex'Work]), ALLSELECTED(Dim_PartMaster_FG))
+			// VAR _Project = CALCULATETABLE(VALUES(Dim_PartMaster_FG[Customer]), VALUE(Fact_FG_Leadtime[Ex'Work]) = _MaxLeadtime)
+			// VAR _Projectlist = CONCATENATEX(_Project, Dim_PartMaster_FG[Customer], ",", Dim_PartMaster_FG[Customer], ASC)
+			// RETURN 
+			// // _Projectlist
+			// FORMAT(_MaxLeadtime, "#, ##.0") &" Weeks"
+			```
+		lineageTag: aff3a157-6756-4e6d-b146-51f8e3d24382
+
+	measure 'Longest FG LT Customer' =
+			
+			VAR _MaxLeadtime = CALCULATE(MAX(Fact_FG_Leadtime[Ex'Work]), ALLSELECTED(Dim_PartMaster_FG))
+			VAR _Project = CALCULATETABLE(VALUES(Dim_PartMaster_FG[Customer]), VALUE(Fact_FG_Leadtime[Ex'Work]) = _MaxLeadtime)
+			VAR _Projectlist = CONCATENATEX(_Project, Dim_PartMaster_FG[Customer], ", ", Dim_PartMaster_FG[Customer], ASC)
+			RETURN _Projectlist
+			// _MaxLeadtime &" Weeks - " & _Projectlist
+		lineageTag: fcd6306f-f964-406c-845b-d6fbbe0b7dc2
+
+	measure 'Shortest FG Ex-Works Lead Time' = FORMAT(CALCULATE(MIN(Fact_FG_Leadtime[Ex'Work]), ALLSELECTED(Dim_PartMaster_FG), Fact_FG_Leadtime[Ex'Work] > 0)/7, "#,##") & " Weeks"
+		lineageTag: 020523b3-5c05-44a7-bdaa-59400dfe3e6b
+
+	measure 'Shortagest FG LT Customer' =
+			
+			VAR _MaxLeadtime = CALCULATE(MIN(Fact_FG_Leadtime[Ex'Work]), ALLSELECTED(Dim_PartMaster_FG), Fact_FG_Leadtime[Ex'Work] > 0)
+			VAR _Project = CALCULATETABLE(VALUES(Dim_PartMaster_FG[Project Name]), VALUE(Fact_FG_Leadtime[Ex'Work]) = _MaxLeadtime)
+			VAR _Projectlist = CONCATENATEX(_Project, Dim_PartMaster_FG[Project Name], ", ", Dim_PartMaster_FG[Project Name], ASC)
+			RETURN _Projectlist
+		lineageTag: b8b48491-ea74-41c2-9a29-ca34f15baee4
+
+	measure 'Total FG Products' = DISTINCTCOUNT(Fact_FG_Leadtime[FG Part Number])
+		formatString: #,0
+		lineageTag: 9c348a16-c537-4c27-bc75-896925d13a5e
+
+	measure 'Total Raw Materials' = DISTINCTCOUNT(Fact_FG_Compoent_Leadtime[RM Part Number])
+		formatString: 0
+		lineageTag: abc59a85-f502-4e23-a419-0dbb670fa14b
+
+	measure '% Project > 180 Days Max Ex-Works Lead Time' =
+			
+			VAR _ProjectsOver200Days =
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( Dim_PartMaster_FG[Project Name] ),
+			            CALCULATE (
+			                MAX ( Fact_FG_Leadtime[Ex'Work] )
+			            ) > 180
+			        )
+			    )
+			
+			VAR _TotalProjects =
+			    DISTINCTCOUNT ( Dim_PartMaster_FG[Project Name] )
+			
+			RETURN
+			    DIVIDE ( _ProjectsOver200Days, _TotalProjects, 0 )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 9894d936-8041-4776-bd4f-d8caa758fbbc
+
+	measure 'Total Project > 180 Days Max Ex-Work Lead Time' =
+			
+			VAR _ProjectsOver200Days =
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( Dim_PartMaster_FG[Project Name] ),
+			            CALCULATE (
+			                MAX ( Fact_FG_Leadtime[Ex'Work] )
+			            ) > 180
+			        )
+			    )
+			
+			
+			RETURN
+			     _ProjectsOver200Days
+		formatString: 0
+		lineageTag: 3561d2a0-08ef-4bb4-8a1d-98ad84df77cf
+
+	measure 'Total Poject' = DISTINCTCOUNT(Dim_PartMaster_FG[Project Name])
+		formatString: 0
+		lineageTag: 022406bc-e08e-4b07-a685-f6011eb97d14
+
+	measure '% Raw Material > 180 Days Max Ex-Works Lead Time' =
+			
+			VAR _ProjectsOver200Days =
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( Fact_FG_Compoent_Leadtime[RM Part Number]),
+			            CALCULATE (
+			                MAX (  Fact_FG_Compoent_Leadtime[Lead Time] )
+			            ) > 180
+			        )
+			    )
+			
+			VAR _TotalRM =
+			    DISTINCTCOUNT ( Fact_FG_Compoent_Leadtime[RM Part Number])
+			
+			RETURN
+			    DIVIDE ( _ProjectsOver200Days, _TotalRM, 0 )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 2e807b53-b7c8-4419-8dfe-722c13e6bfbe
+
+	measure 'Total Raw Material > 180 Days Max Ex-Work Lead Time' =
+			
+			VAR _ProjectsOver200Days =
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( Fact_FG_Compoent_Leadtime[RM Part Number]),
+			            CALCULATE (
+			                MAX (  Fact_FG_Compoent_Leadtime[Lead Time] )
+			            ) > 180
+			        )
+			    )
+			
+			RETURN _ProjectsOver200Days
+		formatString: 0
+		lineageTag: 756caff1-666f-4e81-b4ff-8c2f067f58fd
+
+	measure 'Count FG Leadtime Bucket' = DISTINCTCOUNT(Fact_FG_Leadtime[Ex'Work])
+		formatString: 0
+		lineageTag: 5eba89c7-6787-4806-bd23-783bfa091e1b
+
+	measure 'Average FG Ex-Works Lead Time Days' = FORMAT(AVERAGE(Fact_FG_Leadtime[Ex'Work]), "#,##") & " Days"
+		lineageTag: 68c1c5e6-32c3-4306-89da-24757956a077
+
+	measure 'Longest FG Ex-Works Lead Time D' = FORMAT(CALCULATE(MAX(Fact_FG_Leadtime[Ex'Work]), ALLSELECTED(Dim_PartMaster_FG)), "#,##") & " Days"
+		lineageTag: 9b75e87b-3a6a-4fbe-a695-00f51a9702b8
+
+	measure 'Shortest FG Ex-Works Lead Time D' = FORMAT(CALCULATE(MIN(Fact_FG_Leadtime[Ex'Work]), ALLSELECTED(Dim_PartMaster_FG), Fact_FG_Leadtime[Ex'Work] > 0), "#,##") & " Days"
+		lineageTag: 03639173-6190-4a1f-9db5-b3ea242f9bdd
+
+	measure 'Max Leadtime W' = MAX(Fact_FG_Leadtime[Ex'Work])/7
+		formatString: 0
+		lineageTag: 84b6b647-751e-4893-b5bd-140473955acb
+
+	measure 'Max Productions W' = MAX(Fact_FG_Leadtime[Production Days])/7
+		formatString: 0
+		lineageTag: c3b174f2-6551-4d5d-8d9d-d5910c82142e
+
+	measure 'Max TransitTime W' = MAX(Fact_FG_Leadtime[TransitTime])/7
+		formatString: 0
+		lineageTag: f2cf630e-2971-4b2b-80cf-9f71b5482e5c
+
+	measure 'Max Ex-Work W' = [Max Leadtime W] + [Max Productions W] + [Max TransitTime W]
+		formatString: #,0
+		lineageTag: ffa88a5a-5765-4a0a-8c04-7cd7ef0cf6cd
+
+	measure 'Total Cost' = SUM('Dim_BOM_Cost (2)'[Total Cost])
+		lineageTag: 13627971-92e0-4d1a-ac11-898a779f373f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Cost FG' = CALCULATE(SUM('Dim_BOM_Cost (2)'[Final Cost]), USERELATIONSHIP('Dim_BOM_Cost (2)'[FG Part Num], Dim_PartMaster_FG[FG Part Number]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: c763bfc9-3925-4b67-8422-e1d47b1af8c8
+
+	measure 'Total RMs' = CALCULATE(DISTINCTCOUNT('Dim_BOM_Cost (2)'[RM Part Num]), USERELATIONSHIP('Dim_BOM_Cost (2)'[FG Part Num], Dim_PartMaster_FG[FG Part Number]))
+		formatString: 0
+		lineageTag: 79922dd3-36ef-4713-9579-e618d889bc66
+
+	measure 'FG Part Description' = CALCULATE(max(Dim_PartMaster_FG[FG Part Description]), Fact_FG_Compoent_Leadtime[Lead Time] = max(Fact_FG_Compoent_Leadtime[Lead Time]))
+		lineageTag: 3414b204-a600-423a-a4b2-2ab61f6d2538
+
+	measure 'FG Part Number' = CALCULATE(SELECTEDVALUE(Fact_FG_Leadtime[FG Part Number]), FILTER(ALL(Dim_PartMaster_FG[FG Part Number]), [FG Part Description] = Dim_PartMaster_FG[FG Part Number]))
+		lineageTag: fe483544-decd-4bc6-addf-29990e4e4123
+
+	measure 'Previous Lead Time' = ```
+			
+			VAR _Cur_lag = MAX(Fact_Leadtime_Snapshot[Lag])
+			RETURN
+			CALCULATE(
+			    MAX(Fact_Leadtime_Snapshot[Lag]), 
+			    REMOVEFILTERS(Fact_Leadtime_Snapshot[Lag]),
+			    Fact_Leadtime_Snapshot[Lag] = _Cur_lag + 1)
+			
+			```
+		formatString: 0
+		displayFolder: 01. WOW
+		lineageTag: 40178467-c3b0-4fff-a8fc-c34f38c250cf
+
+	measure 'Project Name with LT Increase' = CALCULATE(DISTINCTCOUNT(Fact_FG_Compoent_Leadtime[Project Name]), Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT] > 0)
+		formatString: 0
+		displayFolder: 01. WOW
+		lineageTag: 912b6a2a-0560-4237-926a-e2231a8208a2
+
+	measure 'Project Name with LT Decrease' = CALCULATE(DISTINCTCOUNT(Fact_FG_Compoent_Leadtime[Project Name]), Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT] < 0)
+		formatString: 0
+		displayFolder: 01. WOW
+		lineageTag: ff94f64a-4796-4352-9e22-91fa8453f6bb
+
+	measure 'Largest Increase' = MAX(Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT])
+		formatString: 0
+		displayFolder: 01. WOW
+		lineageTag: ca31a680-1b8a-4f54-a988-3d3fa43056c3
+
+	measure 'Largest Decrease' = MIN(Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT])
+		formatString: 0
+		displayFolder: 01. WOW
+		lineageTag: be163245-4878-44fb-9d65-b7f7da783cb8
+
+	measure 'Largest Increase Raw Material' = ```
+			
+			VAR MaxIncrease = [Largest Increase]
+			VAR Products = 
+			FILTER(ALLSELECTED(Fact_Leadtime_Snapshot[RM Part Number]),
+			    CALCULATE(SELECTEDVALUE(Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT]) = MaxIncrease)
+			)
+			RETURN
+			CONCATENATEX(
+			        Products,
+			        Fact_Leadtime_Snapshot[RM Part Number],
+			        ", "
+			    )
+			```
+		displayFolder: 01. WOW
+		lineageTag: dea18692-0549-411b-8c6d-7cb1871b4882
+
+	measure 'Largest Decrease Raw Material' = ```
+			
+			VAR MinIncrease = [Largest Decrease]
+			VAR Products = 
+			FILTER(ALLSELECTED(Fact_Leadtime_Snapshot[RM Part Number]),
+			    CALCULATE(SELECTEDVALUE(Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT]) = MinIncrease)
+			)
+			RETURN
+			CONCATENATEX(
+			        Products,
+			        Fact_Leadtime_Snapshot[RM Part Number],
+			        ", "
+			    )
+			```
+		displayFolder: 01. WOW
+		lineageTag: aa964f3d-690f-4d5b-b609-45d82c1a2ed9
+
+	measure 'Distribution Bucket Color' =
+			
+			SWITCH(
+			    SELECTEDVALUE('Fact_Leadtime_Snapshot'[Distribution]),
+			    "Below -60", "#2a78d6",
+			    "-60 to below -30", "#6da7ec",
+			    "-30 to below 0", "#b7d3",
+			    "0 to below 30", "#f2b3ab",
+			    "30 to below 60", "#e57a72",
+			    "60 to below 90", "#d0413b",
+			    "90 and above", "#d0413b",
+			    BLANK()
+			)
+		lineageTag: 8c8d7788-c2a8-4040-9064-a98bb4136d9a
+
+	measure 'Project Name with LT Change' = DISTINCTCOUNT(Fact_FG_Compoent_Leadtime[Project Name])
+		formatString: 0
+		displayFolder: 01. WOW
+		lineageTag: 3ade7db3-2da4-4996-8085-45329d7a8e1a
+
+	measure 'Project Name with LT Decrease %' = [Project Name with LT Decrease]/(DISTINCTCOUNT(Dim_PartMaster_FG[Project Name]))
+		formatString: 0%;-0%;0%
+		displayFolder: 01. WOW
+		lineageTag: e4161868-4cde-48da-8c64-9fc68d692603
+
+	measure 'Project Name with LT Increase %' = [Project Name with LT Increase]/(DISTINCTCOUNT(Dim_PartMaster_FG[Project Name]))
+		formatString: 0%;-0%;0%
+		displayFolder: 01. WOW
+		lineageTag: fbb27198-fadf-4700-8fd1-916252e7463b
+
+	measure 'Largest Increase +' = "+" & MAX(Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT])
+		displayFolder: 01. WOW
+		lineageTag: 15a634f5-6ef9-4d11-b495-ea4cb74721c2
+
+	measure 'Largest Increase Project Name' = ```
+			
+			VAR MaxIncrease = [Largest Increase]
+			VAR Products = 
+			FILTER(ALLSELECTED(Fact_FG_Compoent_Leadtime[Project Name]),
+			    CALCULATE(SELECTEDVALUE(Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT]) = MaxIncrease)
+			)
+			RETURN
+			CONCATENATEX(
+			        Products,
+			        Fact_FG_Compoent_Leadtime[Project Name],
+			        ", "
+			    )
+			```
+		displayFolder: 01. WOW
+		lineageTag: d0202a77-1d0b-41e3-829b-52483a8a355b
+
+	measure Top5_Lead_Time_Change =
+			
+			VAR latest_Snapshot_Date =
+			    CALCULATE ( MAX ( Fact_Leadtime_Snapshot[SnapshotAt] ), REMOVEFILTERS ( Fact_Leadtime_Snapshot ) )
+			VAR part_Change_Table =
+			    ADDCOLUMNS (
+			        ALLSELECTED ( Fact_Leadtime_Snapshot[RM Part Number] ),
+			        "@change",
+			            CALCULATE (
+			                SUM ( Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT] ),
+			                Fact_Leadtime_Snapshot[SnapshotAt] = latest_Snapshot_Date,
+			                Fact_Leadtime_Snapshot[Lag] = 0
+			            )
+			    )
+			VAR top_Increase_Parts =
+			    TOPN ( 3, FILTER ( part_Change_Table, [@change] > 0 ),
+			        [@change], DESC, Fact_Leadtime_Snapshot[RM Part Number], ASC )
+			VAR top_Decrease_Parts =
+			    TOPN ( 3, FILTER ( part_Change_Table, [@change] < 0 ),
+			        [@change], ASC, Fact_Leadtime_Snapshot[RM Part Number], ASC )
+			VAR current_Part =
+			    SELECTEDVALUE ( Fact_Leadtime_Snapshot[RM Part Number] )
+			VAR current_Change =
+			    MAXX ( FILTER ( part_Change_Table, Fact_Leadtime_Snapshot[RM Part Number] = current_Part ), [@change] )
+			RETURN
+			    IF (
+			        ISINSCOPE ( Fact_Leadtime_Snapshot[RM Part Number] )
+			            && ( current_Part IN SELECTCOLUMNS ( top_Increase_Parts, "rm", Fact_Leadtime_Snapshot[RM Part Number] )
+			                || current_Part IN SELECTCOLUMNS ( top_Decrease_Parts, "rm", Fact_Leadtime_Snapshot[RM Part Number] ) ),
+			        current_Change
+			    )
+		formatString: 0
+		displayFolder: 01. WOW
+		lineageTag: 544a603b-a9d9-4adb-acfb-65694c9c34c7
+
+	measure 'Largest Decrease Project' =
+			
+			VAR target_Value = [Largest Decrease]
+			VAR matched_RM_Parts =
+			    FILTER (
+			        ALLSELECTED ( Fact_Leadtime_Snapshot[RM Part Number] ),
+			        CALCULATE ( SELECTEDVALUE ( Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT] ) ) = target_Value
+			    )
+			VAR matched_Projects =
+			    CALCULATETABLE (
+			        VALUES ( Fact_FG_Compoent_Leadtime[Project Name] ),
+			        TREATAS ( matched_RM_Parts, Fact_FG_Compoent_Leadtime[Project Name] )
+			    )
+			RETURN
+			    CONCATENATEX ( matched_Projects, Fact_FG_Compoent_Leadtime[Project Name], ", ", Fact_FG_Compoent_Leadtime[Project Name], ASC )
+		displayFolder: 01. WOW
+		lineageTag: c43bf8b5-c1ce-41d6-89d7-7f9738f01c71
+
+	measure 'Increase RM' = CALCULATE(DISTINCTCOUNT(Fact_Leadtime_Snapshot[RM Part Number]), Fact_Leadtime_Snapshot[Lag 0 vs 1 LT] > 0)
+		formatString: 0
+		displayFolder: 01. WOW
+		lineageTag: fc717cdd-e063-4208-a00a-41278d353adc
+
+	measure 'AVG Increase RM' = CALCULATE(AVERAGE(Fact_Leadtime_Snapshot[Lag 0 vs 1 LT]), Fact_Leadtime_Snapshot[Lag 0 vs 1 LT] > 0)
+		displayFolder: 01. WOW
+		lineageTag: 42d7451f-c397-4c2f-9675-d8fd74b28ce9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Projects > 26 Weeks' = ```
+			
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( Dim_PartMaster_FG[Project Name] ),
+			            CALCULATE (
+			                MAX ( Fact_FG_Leadtime[Ex'Work] )
+			            ) > 180
+			        )
+			    )
+			```
+		formatString: 0
+		lineageTag: f07cd198-a1a2-43ef-a9e9-cc3d83109543
+
+	measure 'LT % Change' =
+			
+			VAR CurrentLT =
+			    SELECTEDVALUE(Fact_Leadtime_Snapshot[Lag 0 LT])
+			VAR PreviousLT =
+			    SELECTEDVALUE(Fact_Leadtime_Snapshot[Lag 1 LT])
+			RETURN
+			    IF(
+			        NOT ISBLANK(CurrentLT)
+			            && NOT ISBLANK(PreviousLT)
+			            && PreviousLT <> 0,
+			        DIVIDE(CurrentLT - PreviousLT, PreviousLT)
+			    )
+		lineageTag: 84bb47fb-2c8d-485d-8273-d32aad9c528e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Abs LT % Change' =
+			
+			ABS([LT % Change])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5753daf4-3ccb-4469-9f86-faf41bf71718
+
+	measure 'LT Movement Rank' =
+			
+			RANKX(
+			    ALLSELECTED(Fact_Leadtime_Snapshot[RM Part Number]),
+			    [Abs LT % Change],
+			    ,
+			    ASC,
+			    DENSE
+			)
+		formatString: 0
+		lineageTag: 6fcf34c9-039d-4557-9bcd-81f2d76e8bdd
+
+	measure 'Distribution LT Bucket Color' =
+			
+			SWITCH(
+			    SELECTEDVALUE(Fact_FG_Compoent_Leadtime[Lead Time Bucket]),
+			    "0–13w",  "#B7D3F2",
+			    "14–26w", "#6DA7EC",
+			    "27–52w", "#E57A72",
+			    "53–78w", "#D0413B",
+			    "79w+",   "#A61C2D",
+			    BLANK()
+			)
+		lineageTag: 8d3c1715-7b7e-4830-8a25-c5803422329f
+
+	measure 'Meadian LT By Lag' = ```
+			
+			CALCULATE(MEDIAN(Fact_Leadtime_Snapshot_Pivot[Value]), 
+			REMOVEFILTERS(
+			    Fact_Leadtime_Snapshot_Pivot[RM Part Number],
+			    Fact_Leadtime_Snapshot_Pivot[EffectiveDate])
+			)
+			```
+		lineageTag: d87fbc05-947e-43dc-8a06-093829e8f24f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average FG Ex-Works Lead Time Num' = FORMAT(AVERAGE(Fact_FG_Leadtime[Ex'Work])/7, "#,##")
+		displayFolder: 01. WOW
+		lineageTag: 4d9a9f6e-7519-4655-8218-e164df2f1a38
+
+	measure 'Max Change LT' = max(Fact_Leadtime_Snapshot[Lag 0 vs 1 LT])
+		formatString: 0
+		lineageTag: 1ebc21d4-405f-4693-9655-87dd44359f9f
+
+	measure Color_Lead_Time_Range =
+			
+			VAR lead_Time_Value = MAX(Fact_Leadtime_Snapshot[Lag 0 vs 1 LT])
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( lead_Time_Value ), BLANK (),
+			        lead_Time_Value < -100, "#2A78D6",   // dưới -100      : xanh đậm
+			        lead_Time_Value < -50,  "#6DA7EC",   // -100 đến < -50 : xanh vừa
+			        lead_Time_Value < 0,    "#B7D3F2",   // -50 đến < 0    : xanh nhạt
+			        lead_Time_Value < 30,   "#F2B3AB",   // 0 đến < 30     : hồng nhạt
+			        lead_Time_Value < 100,  "#E57A72",   // 30 đến < 100   : đỏ cam
+			        "#A61C2D"                            // từ 100 trở lên : đỏ đậm
+			    )
+		lineageTag: 3321eff1-7157-4e65-8b05-82752739757f
+
+	measure 'Lag 0 vs Lag 1 Largest Change' =
+			
+			VAR _Incr = MAX(Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT])
+			VAR _Decr = MIN(Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT])
+			RETURN
+			IF (_Incr < 0, _Decr, _Incr)
+		lineageTag: a169d348-ed2f-4336-80fd-d610a1bd3b7a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Column
+		isHidden
+		formatString: 0
+		lineageTag: 876e60d6-996c-4067-99e2-495a2636d1de
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Measure = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 1821a64d02da4cbdb94ef268323db097
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

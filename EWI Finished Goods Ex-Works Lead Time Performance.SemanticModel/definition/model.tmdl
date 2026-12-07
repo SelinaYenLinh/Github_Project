@@ -1,0 +1,39 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Fact_FG_Compoent_Leadtime","Fact_FG_Leadtime","Dim_PartMaster_RM","Dim_PartMaster_FG","Refreshtime","Dim_BOM_Cost","Dim_Part_IUM_Not_Set_Up","Dim_PartMaster_FG_LT_Bucket","Dim_BOM_Cost (2)","Dim_Part_IUM_Not_Set_Up (2)","Dim_Part_Revenue","Dim_Customer","Dim_LT Bucket_FG","Dim_LT Bucket","Fact_Leadtime_Snapshot","Fact_Leadtime_Snapshot_Pivot","Glossary","Project_Representative_FG","Table_Project_Leadtime","Query"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Fact_FG_Compoent_Leadtime
+ref table Fact_FG_Leadtime
+ref table Dim_PartMaster_RM
+ref table Dim_PartMaster_FG
+ref table Measure
+ref table Refreshtime
+ref table 'Dim_LT Bucket'
+ref table Dim_BOM_Cost
+ref table Dim_Part_IUM_Not_Set_Up
+ref table Dim_PartMaster_FG_LT_Bucket
+ref table 'Dim_BOM_Cost (2)'
+ref table 'Dim_Part_IUM_Not_Set_Up (2)'
+ref table Dim_Part_Revenue
+ref table Dim_Customer
+ref table 'Dim_LT Bucket_FG'
+ref table Fact_Leadtime_Snapshot
+ref table Fact_Leadtime_Snapshot_Pivot
+ref table Glossary
+ref table Project_Representative_FG
+ref table Table_Project_Leadtime
+ref table Query
+
+ref cultureInfo en-US
+

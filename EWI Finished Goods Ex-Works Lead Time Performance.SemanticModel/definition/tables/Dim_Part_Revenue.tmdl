@@ -1,0 +1,33 @@
+table Dim_Part_Revenue
+	lineageTag: e242368f-329a-4466-a3ea-d82e691d47c3
+
+	column PartNum
+		dataType: string
+		lineageTag: 5aa00fc2-af88-40e9-9c7f-df3c57206f09
+		summarizeBy: none
+		sourceColumn: PartNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUMTotal_Revenue
+		dataType: double
+		lineageTag: e01c361e-af39-45a1-8910-2e5bcc1b73f5
+		summarizeBy: sum
+		sourceColumn: SUMTotal_Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Dim_Part_Revenue = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query="SELECT PartNum, SUM(Total_Revenue) AS SUMTotal_Revenue#(lf)FROM (#(lf)SELECT PartNum, [DocUnitPrice] * Remaind_Qty_IUM AS Total_Revenue FROM  [dbo].[vw_PB_SalesOrder_EWI]#(lf))A#(lf)GROUP BY PartNum"])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

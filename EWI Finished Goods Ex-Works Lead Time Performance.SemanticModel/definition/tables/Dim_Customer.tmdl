@@ -1,0 +1,42 @@
+table Dim_Customer
+	lineageTag: 7e09d7ad-6abf-4f70-8f70-df01b81fe5c7
+
+	column CustID
+		dataType: string
+		lineageTag: f12cf4ec-fb04-4690-bb9e-c566c4916c95
+		summarizeBy: none
+		sourceColumn: CustID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: 5b96ac09-7707-483b-95d5-b7b675c29f07
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer
+		dataType: string
+		lineageTag: e3efb80d-450c-4ff2-b3c4-768e3cf4cd3b
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Customer = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query="#(lf)SELECT CustID, Name FROM KineticLive.Erp.Customer WHERE Company = 'EWI'"]),
+				    #"Merged Queries" = Table.NestedJoin(Source, {"CustID"}, Dim_PartMaster_RM, {"CustomerID"}, "Dim_PartMaster_RM", JoinKind.Inner),
+				    #"Expanded Dim_PartMaster_RM" = Table.ExpandTableColumn(#"Merged Queries", "Dim_PartMaster_RM", {"Customer"}, {"Customer"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Expanded Dim_PartMaster_RM", {"CustID"})
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

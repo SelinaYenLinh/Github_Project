@@ -1,0 +1,118 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "315e36db9e14b3c0814c",
+  "position": {
+    "x": 51.024269937687578,
+    "y": 398.57358863800459,
+    "z": 1000,
+    "height": 47.938039268972062,
+    "width": 524.08738548273425,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Darker = bigger move. The ",
+                    "textStyle": {
+                      "fontFamily": "Archivo, system-ui, sans-serif",
+                      "color": "#4a5570"
+                    }
+                  },
+                  {
+                    "value": "90+",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontFamily": "Archivo, system-ui, sans-serif",
+                      "color": "#d0413b"
+                    }
+                  },
+                  {
+                    "value": " bucket holds 24% of all changed parts.",
+                    "textStyle": {
+                      "fontFamily": "Archivo, system-ui, sans-serif",
+                      "color": "#4a5570"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "expr": {
+              "expr": {
+                "Min": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "Subquery": {
+                          "Query": {
+                            "Version": 2,
+                            "From": [
+                              {
+                                "Name": "m",
+                                "Entity": "Measure",
+                                "Type": 0
+                              }
+                            ],
+                            "Select": [
+                              {
+                                "Measure": {
+                                  "Expression": {
+                                    "SourceRef": {
+                                      "Source": "m"
+                                    }
+                                  },
+                                  "Property": "Largest Decrease Raw Material"
+                                },
+                                "Name": "Measure.Largest Decrease Raw Material"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "Property": "Measure.Largest Decrease Raw Material"
+                    }
+                  },
+                  "IncludeAllTypes": 1
+                },
+                "Annotations": {
+                  "NaturalLanguage": {
+                    "version": 1,
+                    "kind": "NaturalLanguage",
+                    "annotation": {
+                      "name": "Value",
+                      "utterance": "largest decrease raw material"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "Value"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "d06b3ad20c907a8990d0"
+}

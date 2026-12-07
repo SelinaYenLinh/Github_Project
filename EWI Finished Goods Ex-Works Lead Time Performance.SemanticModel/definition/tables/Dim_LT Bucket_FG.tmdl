@@ -1,0 +1,86 @@
+table 'Dim_LT Bucket_FG'
+	lineageTag: 9cf37cc2-5cbc-4711-b9b1-24a3f545fac6
+
+	column 'Ex''Work'
+		dataType: int64
+		formatString: 0
+		lineageTag: e5a8fec7-7521-42c4-83ae-88ad583cc1fb
+		summarizeBy: none
+		sourceColumn: Ex'Work
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'LT Bucket'
+		dataType: string
+		lineageTag: d6c527a8-75de-4849-aa58-8dd7b717972c
+		summarizeBy: none
+		sourceColumn: LT Bucket
+		sortByColumn: 'LT Bucket Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'LT Bucket Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: 94ff8ac7-1e66-46d9-b64e-80af6eeeb5d4
+		summarizeBy: none
+		sourceColumn: LT Bucket Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'LT Bucket Weeks'
+		dataType: string
+		lineageTag: 11775a8d-9b76-4091-92f8-fd5d8d5c05b8
+		summarizeBy: none
+		sourceColumn: LT Bucket Weeks
+		sortByColumn: 'Sort Weeks'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Weeks'
+		dataType: int64
+		formatString: 0
+		lineageTag: 67ba0373-89f8-444d-98c5-8e71425c660a
+		summarizeBy: none
+		sourceColumn: Sort Weeks
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dim_LT Bucket_FG' = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query="#(lf)#(lf)DROP TABLE IF EXISTS #NumberedCTEs;#(lf)WITH #(lf)Numbered_CTEs AS (#(lf)    SELECT 1 AS [Ex'Work]#(lf)#(lf)    UNION ALL#(lf)#(lf)    SELECT [Ex'Work] + 1#(lf)    FROM Numbered_CTEs#(lf)    WHERE [Ex'Work] < 1500#(lf))#(lf)#(lf)SELECT [Ex'Work] #(lf)INTO #NumberedCTEs#(lf)FROM Numbered_CTEs#(lf)OPTION (MAXRECURSION 0);#(lf)#(lf)#(lf)SELECT #(lf)    [Ex'Work],#(lf)    CASE#(lf)        WHEN [Ex'Work] > 0#(lf)         AND [Ex'Work] < 60#(lf)            THEN '0-60 days'#(lf)#(lf)        WHEN [Ex'Work] >= 60#(lf)         AND [Ex'Work] < 90#(lf)            THEN '60-90 days'#(lf)#(lf)        WHEN [Ex'Work] >= 90#(lf)         AND [Ex'Work] < 120#(lf)            THEN '90-120 days'#(lf)#(lf)        WHEN [Ex'Work] >= 120#(lf)         AND [Ex'Work] < 150#(lf)            THEN '120-150 days'#(lf)#(lf)        WHEN [Ex'Work] >= 150#(lf)         AND [Ex'Work] < 180#(lf)            THEN '150-180 days'#(lf)        #(lf)        WHEN [Ex'Work] >= 180#(lf)            THEN '> 180 days'#(lf)#(lf)        ELSE 'No Lead Time'#(lf)    END AS [LT Bucket],#(lf)#(lf)    CASE#(lf)        WHEN [Ex'Work] > 0 AND [Ex'Work] < 60 THEN 1#(lf)        WHEN [Ex'Work] >= 60 AND [Ex'Work] < 90 THEN 2#(lf)        WHEN [Ex'Work] >= 90 AND [Ex'Work] < 120 THEN 3#(lf)        WHEN [Ex'Work] >= 120 AND [Ex'Work] < 150 THEN 4#(lf)        WHEN [Ex'Work] >= 150 AND [Ex'Work] < 180 THEN 5#(lf)        WHEN [Ex'Work] >= 180 THEN 6#(lf)        ELSE 99#(lf)    END AS [LT Bucket Sort]#(lf)FROM#(lf)#NumberedCTEs#(lf)"]),
+				    #"Added Custom" = Table.AddColumn(Source, "LT Bucket Weeks", each let
+				    lead_Time_Days = Number.From ([#"Ex'Work"]),
+				    lead_Time_Weeks = if lead_Time_Days = null then null else lead_Time_Days / 7
+				in
+				    if lead_Time_Weeks = null then "Unknown"
+				    else if lead_Time_Weeks <= 60 / 7 then "0-9 weeks"
+				    else if lead_Time_Weeks <= 90 / 7 then "9-13 weeks"
+				    else if lead_Time_Weeks <= 120 / 7 then "13-18 weeks"
+				    else if lead_Time_Weeks <= 150 / 7 then "18-22 weeks"
+				    else if lead_Time_Weeks <= 180 / 7 then "22-26 weeks"
+				    else "> 26 weeks"),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Sort Weeks", each let
+				    bucket_Weeks_Text = [LT Bucket Weeks]
+				in
+				    if bucket_Weeks_Text = "0-9 weeks" then 1
+				    else if bucket_Weeks_Text = "9-13 weeks" then 2
+				    else if bucket_Weeks_Text = "13-18 weeks" then 3
+				    else if bucket_Weeks_Text = "18-22 weeks" then 4
+				    else if bucket_Weeks_Text = "22-26 weeks" then 5
+				    else if bucket_Weeks_Text = "> 26 weeks" then 6
+				    else 99),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom1",{{"Sort Weeks", Int64.Type}, {"LT Bucket Weeks", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

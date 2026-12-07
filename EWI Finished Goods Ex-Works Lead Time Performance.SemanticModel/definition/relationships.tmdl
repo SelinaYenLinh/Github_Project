@@ -1,0 +1,78 @@
+relationship f2772729-ba9b-3743-c0d6-3e4641f466e9
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Fact_FG_Leadtime.'FG Part Number'
+	toColumn: Dim_PartMaster_FG.'FG Part Number'
+
+relationship 04ff53e7-fd1a-e09b-66b2-2ac1a4c401dd
+	crossFilteringBehavior: bothDirections
+	fromColumn: Fact_FG_Compoent_Leadtime.'RM Part Number'
+	toColumn: Dim_PartMaster_RM.PartNum
+
+relationship b5510cc3-52d9-5eb6-489d-aa1696840f7e
+	isActive: false
+	fromColumn: Fact_FG_Compoent_Leadtime.'FG Part Number'
+	toColumn: Dim_BOM_Cost.'FG Part Num'
+
+relationship 61e24580-a4ba-e448-d83f-ec97110558cc
+	fromColumn: 'Dim_BOM_Cost (2)'.'FG Part Num'
+	toColumn: Fact_FG_Leadtime.'FG Part Number'
+
+relationship 18688b55-d8e1-2eda-ab3d-7c4de9104d00
+	isActive: false
+	fromColumn: Fact_FG_Compoent_Leadtime.'FG Part Number'
+	toColumn: Dim_PartMaster_FG.'FG Part Number'
+
+relationship 186e6208-8aa0-c616-5c38-b9f82111d3b9
+	isActive: false
+	fromColumn: 'Dim_BOM_Cost (2)'.'FG Part Num'
+	toColumn: Dim_PartMaster_FG.'FG Part Number'
+
+relationship c194f5e9-37b3-19a7-ded9-4c23dab09e34
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Dim_BOM_Cost (2)'.'RM Part Num'
+	toColumn: Dim_PartMaster_RM.PartNum
+
+relationship 109aec56-0b55-0f0f-9747-4f1fc718884a
+	fromColumn: Fact_FG_Compoent_Leadtime.'RM Part Number'
+	toColumn: Dim_PartMaster_FG_LT_Bucket.PartNum
+
+relationship 60e18786-4e3b-1208-fa31-afe192998170
+	fromColumn: Dim_PartMaster_FG_LT_Bucket.'Total LT'
+	toColumn: 'Dim_LT Bucket'.'Ex''Work'
+
+relationship 93bfa253-0a81-057a-c3ec-8aef8cd94aef
+	fromColumn: Fact_FG_Leadtime.'Ex''Work'
+	toColumn: 'Dim_LT Bucket_FG'.'Ex''Work'
+
+relationship ae2199a9-4cd7-430e-b04d-0fcc166ac577
+	fromColumn: Dim_PartMaster_RM.CustomerID
+	toColumn: Dim_Customer.CustID
+
+	annotation PBI_IsFromSource = FS
+
+relationship a5a127c6-0c65-85ab-facf-e12afe88c1ad
+	fromColumn: Fact_FG_Compoent_Leadtime.'RM Part Number'
+	toColumn: Fact_Leadtime_Snapshot.'RM Part Number'
+
+relationship af66fc77-7e10-1e4d-c50c-ea231adadfa3
+	crossFilteringBehavior: bothDirections
+	fromColumn: Fact_Leadtime_Snapshot_Pivot.'RM Part Number'
+	toColumn: Dim_PartMaster_RM.PartNum
+
+relationship 6ee2b250-e52f-00c0-2eb8-7b621033a488
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Project_Representative_FG.'FG Part Number'
+	toColumn: Dim_PartMaster_FG.'FG Part Number'
+
+relationship a020e6a6-4960-1f8d-6edf-9e214d13bccd
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Dim_PartMaster_FG.'FG Part Number'
+	toColumn: Table_Project_Leadtime.'FG Part Number'
+
+relationship c68a53ea-6b66-8a61-2c7b-b75d3059ec44
+	fromColumn: Fact_FG_Compoent_Leadtime.'FG Part Number'
+	toColumn: Query.'FG Part Number'
+

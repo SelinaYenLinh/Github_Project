@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "EWI Finished Goods Ex-Works Lead Time Performance"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "612592e1-6a47-4aa3-b393-03da7a49367f"
+  }
+}

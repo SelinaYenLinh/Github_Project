@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "e85ba00d26c9210e0669",
+  "position": {
+    "x": 20.597014925373134,
+    "y": 186.26865671641789,
+    "z": 8000,
+    "height": 51.044776119402982,
+    "width": 670.74626865671644,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "This homepage is intentionally light on analytics. Its primary role is navigation: executive review, finished-goods lead time, component lead time, change tracking, BOM cost and reference definitions.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#b3b3b3"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

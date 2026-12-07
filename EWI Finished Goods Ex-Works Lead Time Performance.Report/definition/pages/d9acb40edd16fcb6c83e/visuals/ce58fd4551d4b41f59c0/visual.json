@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "ce58fd4551d4b41f59c0",
+  "position": {
+    "x": 180.89552238805973,
+    "y": 53.731343283582106,
+    "z": 3000,
+    "height": 35.454545454545453,
+    "width": 531.81818181818176,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Single entry point for lead-time analysis, change monitoring and BOM reference",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#6b7688"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

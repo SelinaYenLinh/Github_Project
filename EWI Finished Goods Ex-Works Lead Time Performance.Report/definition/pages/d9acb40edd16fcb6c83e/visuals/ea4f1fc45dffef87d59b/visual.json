@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "ea4f1fc45dffef87d59b",
+  "position": {
+    "x": 24.125640454444195,
+    "y": 49.37402539541101,
+    "z": 8000,
+    "height": 39.402985074626862,
+    "width": 662.68656716417911,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "This page is for navigation only. Each tile opens one report page; follow the path for the recommended order.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#c9d6ea"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "68e4a92b741d6236c76e"
+}

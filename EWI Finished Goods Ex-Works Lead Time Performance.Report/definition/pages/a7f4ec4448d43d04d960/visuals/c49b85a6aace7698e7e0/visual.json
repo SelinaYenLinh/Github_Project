@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "c49b85a6aace7698e7e0",
+  "position": {
+    "x": 0.881928570299229,
+    "y": 56.524325902265282,
+    "z": 11001,
+    "height": 42.985074626865668,
+    "width": 334.92537313432837,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Trace the critical raw-material lead times driving each finished-goods result.",
+                    "textStyle": {
+                      "fontSize": "9pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "90f3e6401c43044b9b61"
+}

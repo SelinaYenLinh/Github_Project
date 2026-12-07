@@ -1,0 +1,216 @@
+table Query
+	lineageTag: 8ce6dd3d-bf7c-4bf2-a6b5-3c3c0b173315
+
+	column Class_type
+		dataType: string
+		lineageTag: fc6aaf5e-a261-4fbe-8bf4-0e25dc44eea8
+		summarizeBy: none
+		sourceColumn: Class_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FG Part Number'
+		dataType: string
+		lineageTag: 1d1b2323-2bc6-438b-9f89-81a37d9b2d8f
+		summarizeBy: none
+		sourceColumn: FG Part Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RM Part Number'
+		dataType: string
+		lineageTag: 9e5fa3f4-11b0-455c-91e6-c341a3f18310
+		summarizeBy: none
+		sourceColumn: RM Part Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FG Part Description'
+		dataType: string
+		lineageTag: 50004778-b490-47e2-953c-950aedf8ad5c
+		summarizeBy: none
+		sourceColumn: FG Part Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Project Name'
+		dataType: string
+		lineageTag: 71a5bbcd-7ac7-4a61-8890-a8186f9700f7
+		summarizeBy: none
+		sourceColumn: Project Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer
+		dataType: string
+		lineageTag: a45ec9eb-4130-4700-a533-7b088aa4d4da
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Lead Time'
+		dataType: int64
+		formatString: 0
+		lineageTag: dabfe7f0-0f89-4b32-b36c-d85e089b26c8
+		summarizeBy: none
+		sourceColumn: Max Lead Time
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Transit Time'
+		dataType: int64
+		formatString: 0
+		lineageTag: 75e3525d-16bf-4456-8c25-9617f89f1460
+		summarizeBy: none
+		sourceColumn: Max Transit Time
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Production LT'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3241341a-263d-4647-b55c-4c45772a5d4e
+		summarizeBy: none
+		sourceColumn: Max Production LT
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ex-Work
+		dataType: int64
+		formatString: 0
+		lineageTag: 8cbcb989-b31e-4148-8193-c260986c7e5a
+		summarizeBy: none
+		sourceColumn: Ex-Work
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Lead Time W'
+		dataType: double
+		lineageTag: 9a5612f4-8b3f-4515-b412-73bfb5b37e57
+		summarizeBy: none
+		sourceColumn: Max Lead Time W
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Max Transit Time W'
+		dataType: double
+		lineageTag: 148d3152-64ee-4297-a9fd-3058932098bb
+		summarizeBy: none
+		sourceColumn: Max Transit Time W
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Max Production LT W'
+		dataType: int64
+		formatString: 0
+		lineageTag: efa95195-d78b-4a6f-a16a-7e7306cae013
+		summarizeBy: none
+		sourceColumn: Max Production LT W
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ex-Work W'
+		dataType: double
+		lineageTag: 3519dd32-5bf6-4756-8110-cb19fd3a942b
+		summarizeBy: none
+		sourceColumn: Ex-Work W
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Query = m
+		mode: import
+		source =
+				let
+				    // Tên cột thật trong Dim_PartMaster_RM
+				    rm_Master_Part_Number_Column = "PartNum",
+				    rm_Master_Class_Column       = "Class Type",
+				
+				    // Class_type của từng RM — chuẩn hoá tên cột thành "RM_Key" và "Class_type", bỏ trùng để tránh nhân dòng
+				    rm_Class_Info = Table.Distinct(
+				        Table.TransformColumns(
+				            Table.RenameColumns(
+				                Table.SelectColumns(Dim_PartMaster_RM, {rm_Master_Part_Number_Column, rm_Master_Class_Column}),
+				                {{rm_Master_Part_Number_Column, "RM_Key"}, {rm_Master_Class_Column, "Class_type"}}
+				            ),
+				            {{"RM_Key", Text.Trim, type text}}
+				        ),
+				        {"RM_Key"}
+				    ),
+				
+				    // Lead time cấp linh kiện: FG -> RM, đã có Project / Customer / Description
+				    component_Lead_Time = Table.TransformColumns(
+				        Table.SelectColumns(
+				            Fact_FG_Compoent_Leadtime,
+				            // {"FG Part Number", "RM Part Number", "FG Part Description", "Project Name", "Customer",
+				             {"FG Part Number", "RM Part Number","Lead Time", "Transit Time", "Production Days", "Ex'Work"}
+				        ),
+				        {{"RM Part Number", Text.Trim, type text}}
+				    ),
+				
+				    // Gắn Class_type theo RM (LeftOuter để RM thiếu trong master không bị mất âm thầm)
+				       component_Join_Class_Info = Table.NestedJoin(
+				        component_Lead_Time, {"RM Part Number"},
+				        rm_Class_Info, {"RM_Key"},
+				        "Class_Info", JoinKind.LeftOuter
+				    ),
+				    component_With_Class_Info = Table.ExpandTableColumn(component_Join_Class_Info, "Class_Info", {"Class_type"}),
+				    replace_Missing_Class_Type = Table.ReplaceValue(
+				        component_With_Class_Info, null, "Unclassified", Replacer.ReplaceValue, {"Class_type"}
+				    ),
+				
+				    // Mỗi Class_type giữ 1 RM: Lead Time lớn nhất, hoà thì Ex'Work lớn nhất, rồi FG / RM Part Number tăng dần
+				    representative_Row_By_Class = Table.Group(
+				        replace_Missing_Class_Type,
+				        {"Class_type"},
+				        {{
+				            "Representative_Row",
+				            each Table.First(
+				                Table.Sort(_, {
+				                    {"Lead Time", Order.Descending},
+				                    {"Ex'Work", Order.Descending},
+				                    {"FG Part Number", Order.Ascending},
+				                    {"RM Part Number", Order.Ascending}
+				                })
+				            ),
+				            type record
+				        }}
+				    ),
+				    expanded_Representative_Row = Table.ExpandRecordColumn(
+				        representative_Row_By_Class, "Representative_Row",
+				        {"FG Part Number", "RM Part Number", "FG Part Description", "Project Name", "Customer",
+				         "Lead Time", "Transit Time", "Production Days", "Ex'Work"},
+				        {"FG Part Number", "RM Part Number", "FG Part Description", "Project Name", "Customer",
+				         "Lead Time", "Transit Time", "Production LT", "Ex-Work"}
+				    ),
+				
+				    // Các cột quy đổi sang tuần
+				    add_Lead_Time_Weeks      = Table.AddColumn(expanded_Representative_Row, "Lead Time W", each [Lead Time] / 7, type number),
+				    add_Transit_Time_Weeks   = Table.AddColumn(add_Lead_Time_Weeks, "Transit Time W", each [Transit Time] / 7, type number),
+				    add_Production_LT_Weeks  = Table.AddColumn(add_Transit_Time_Weeks, "Production LT W", each 4, Int64.Type),
+				    add_Ex_Work_Weeks        = Table.AddColumn(add_Production_LT_Weeks, "Ex-Work W",
+				                                   each [Lead Time W] + [Transit Time W] + [Production LT W], type number),
+				
+				    set_Column_Types = Table.TransformColumnTypes(add_Ex_Work_Weeks, {
+				        {"Class_type", type text},
+				        {"FG Part Number", type text}, {"RM Part Number", type text},
+				        {"FG Part Description", type text}, {"Project Name", type text}, {"Customer", type text},
+				        {"Lead Time", Int64.Type}, {"Transit Time", Int64.Type},
+				        {"Production LT", Int64.Type}, {"Ex-Work", Int64.Type}
+				    }),
+				    rename_Max_Columns = Table.RenameColumns(set_Column_Types, {
+				        {"Lead Time", "Max Lead Time"}, {"Lead Time W", "Max Lead Time W"},
+				        {"Production LT", "Max Production LT"}, {"Production LT W", "Max Production LT W"},
+				        {"Transit Time", "Max Transit Time"}, {"Transit Time W", "Max Transit Time W"}
+				    })
+				in
+				    rename_Max_Columns
+
+	annotation PBI_ResultType = Table
+

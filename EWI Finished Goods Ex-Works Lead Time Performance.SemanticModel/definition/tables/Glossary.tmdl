@@ -1,0 +1,54 @@
+table Glossary
+	lineageTag: 0333506a-da7f-4048-9308-909783211f2b
+
+	column Category
+		dataType: string
+		lineageTag: 2e9ca9eb-a8f8-45dd-a6bb-f2c39c7dc133
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI
+		dataType: string
+		lineageTag: ae09eb8f-9de6-420e-a53b-8d16af87a097
+		summarizeBy: none
+		sourceColumn: KPI
+
+		annotation SummarizationSetBy = Automatic
+
+	column Definition
+		dataType: string
+		lineageTag: c7aed126-af46-461e-b7f9-e0d03301ab8b
+		summarizeBy: none
+		sourceColumn: Definition
+
+		annotation SummarizationSetBy = Automatic
+
+	column Formula
+		dataType: string
+		lineageTag: e6f4b312-81f8-4915-996b-8dc1e4d18b90
+		summarizeBy: none
+		sourceColumn: Formula
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unit
+		dataType: string
+		lineageTag: f0c1d2ca-67f0-4fcb-bad6-729b63ff8888
+		summarizeBy: none
+		sourceColumn: Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Glossary = m
+		mode: import
+		source =
+				let
+				  Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("tVfNbhs3EH6VgQCjNqIitoIYTgoUiOzYDWC1ge3WByMHakntslqRW5JrRbcee04OfZQ+QN4kT9IZLvdP2pXk/lxsLpcznG/m229GDw+DS6mkTQSHK625hWvBONzJhRgMB5dX8Pbjt/fazNv79A9mRi9AGy6MVDEsmMMFSy3kyskUtMITpecYPYO0YNDHCmbaQCajeZ4Bc+ASAW/v38GMRU6bFXq/YCvrt22ql8I6iPQiQ3/KfWPB5lmWSmFACYHROg1cpPIRN55BYajBJjJDB6xhSdt0yzMYnQGnc3oGmdE8j5zUqrz1OdwLMbeDD8OHAe69Qb8sFtCXh/J9SnuOkoJefeQiFZFD5K0UWDLhHPLMH/JhFNkqEhOyETLh88TStM/ZkA4r4PJRcgHTlbdV+WKKucAwNm7uAnitVUwZ7gN42argUrrE35IGswr3EHOul6o4IZ2FKLdOL6hMzDv6QcYJWdTx7ULPFnjJjmR2QbpNtHH/AJMt7fpBIV9+xUhKTNcFO/9DSEOQsdL+e5JOLGxxtdINgnHmWA/yO+1YSrDfF7ymDP3YwweYCrrFGRbNBceD5zpXIdq1kCJ6Q4cFixLImKkhq4jy8B631oK4YUuYlIrQCiPLTZQwi+6rbxNzRs+Bwf3VrkPsdfKkaIn8NTPgRto5vj+g9Pkyfw8nZ8eFqEzYx24y3SbMiKAlZBRKxjyNkBybMki65QVToyGKlPK3EHXaedrXn2PzbnckeVMRmPjlLygqozZuIMxl9Q5alXtaBhqlKGIuy0ThNRSStLoTctNBoq1Y1/puiKX8dyCsHTYxXt/BOEfWO1xfGZ1nduPbWDXiTYWKXULESVkkClqtNTaFYTCIyRfZrsvAazj++vvn0+MhnNLiFS5e0eJkhCv8Q8uXtHzpl2e4bCUJDrEReEs0pBMv8OwLfxQXZ7gYjYYwGtHiNNiOTmFJ2nCEgQe0nvIV288xj9i5xsLhOQW3imWodj5TG4cOr1kMx/CIhcfFCfkMb6RC4M323FlyOoAkaYhtZsSj1Dm283AvEamsdm2o9BK+/vEJOl4Faa0ckS5ClIhoHtSxKjczvle9UxFWw4rGVu1NhpctySf/bDYr1KieJJjizW9nLGPvzEjr82E7YvW6T628QXHMUSSeiOFCbMHAxb/GwI3O/i8MZf7hZrL9q9+sSrs/9ctEbbkkkPg17gqw1bre/HIF7SjL+a4MJGRhz5DDqIfFwOlYBV3w+uGnRDJseipC3jHVNQz8gBus1nJddjBPAdS7CtXzJoX2ajY1Z3qhoteSe+1KVW7DLK4cI8HY5n5LLUkF/Zoju49qlLtRHzRww0Fn1y6/kW1peWqwPs69Ou/4pwmca+uq+YkecJKrnuuBp/ydhcFY/6tmmsuUb84FNOhiDJ5uVdyv4becYWNyK99SacjSpmOm+PIn9i/pMFAZie8KRrKCzW0FwFt+vr1Ym/0me0x8yIONWRPbByXicCzxDjSsBsij3cNfj79pcFX9Ot1/QPzwNw==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Category = _t, KPI = _t, Definition = _t, Formula = _t, Unit = _t]),
+				  #"Changed column type" = Table.TransformColumnTypes(Source, {{"Category", type text}, {"KPI", type text}, {"Definition", type text}, {"Formula", type text}, {"Unit", type text}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

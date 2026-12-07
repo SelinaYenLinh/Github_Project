@@ -1,0 +1,180 @@
+table Table_Project_Leadtime
+	lineageTag: a17261fe-16a7-4969-b44d-02bafeefcb26
+
+	column 'Project Name'
+		dataType: string
+		lineageTag: f2595114-de85-420f-8549-a24ad3d03e2e
+		summarizeBy: none
+		sourceColumn: Project Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FG Part Number'
+		dataType: string
+		lineageTag: 2672879c-87d1-43d1-92f9-fd90466eecff
+		summarizeBy: none
+		sourceColumn: FG Part Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FG Part Description'
+		dataType: string
+		lineageTag: 2a17cf6c-aec6-4b5b-8730-21f2dc86bcd9
+		summarizeBy: none
+		sourceColumn: FG Part Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer
+		dataType: string
+		lineageTag: 0495941e-7dea-4e5d-9762-ba211ed40763
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Lead Time'
+		dataType: int64
+		formatString: 0
+		lineageTag: c328f86c-89a1-47ba-960a-c33cd510fcf0
+		summarizeBy: sum
+		sourceColumn: Max Lead Time
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Transit Time'
+		dataType: int64
+		formatString: 0
+		lineageTag: e05dfc01-4a7f-4e00-8657-631d6eb75e85
+		summarizeBy: sum
+		sourceColumn: Max Transit Time
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Production LT'
+		dataType: int64
+		formatString: 0
+		lineageTag: 27b3248e-4268-4679-81e6-0ac671b64cc2
+		summarizeBy: sum
+		sourceColumn: Max Production LT
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ex-Work
+		dataType: int64
+		formatString: 0
+		lineageTag: 020a7b0d-2718-4c44-a4df-b1dbe0d6cec7
+		summarizeBy: sum
+		sourceColumn: Ex-Work
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Lead Time W'
+		dataType: double
+		formatString: 0
+		lineageTag: 0ad24629-08b2-4dbb-a409-c2f5a41df362
+		summarizeBy: sum
+		sourceColumn: Max Lead Time W
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Transit Time W'
+		dataType: double
+		formatString: 0
+		lineageTag: 355f806e-069b-466b-be53-fdcaa5c6c82e
+		summarizeBy: sum
+		sourceColumn: Max Transit Time W
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Production LT W'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d089950-a2c5-4302-b9d7-57172d3066fe
+		summarizeBy: sum
+		sourceColumn: Max Production LT W
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ex-Work W'
+		dataType: double
+		formatString: 0
+		lineageTag: a62dff1b-c1d9-4580-b859-935577019138
+		summarizeBy: sum
+		sourceColumn: Ex-Work W
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rank =
+			
+			RANK(SKIP, ALL('Table_Project_Leadtime'[Project Name], 'Table_Project_Leadtime'[Ex-Work], 'Table_Project_Leadtime'[FG Part Number]),ORDERBY('Table_Project_Leadtime'[Ex-Work],DESC, 'Table_Project_Leadtime'[FG Part Number], ASC),,PARTITIONBY( 'Table_Project_Leadtime'[Project Name]))
+		formatString: 0
+		lineageTag: 8e0f0acf-477b-453f-9e6f-34e92b19716b
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Table_Project_Leadtime = m
+		mode: import
+		source =
+				let
+				    // Thông tin FG từ Part Master
+				    fg_Part_Info = Table.SelectColumns(
+				        Dim_PartMaster_FG,
+				        {"FG Part Number", "FG Part Description", "Project Name", "Customer"}
+				    ),
+				
+				    // Gắn Project / Customer vào lead time của từng FG
+				    fact_Join_FG_Info = Table.NestedJoin(
+				        Fact_FG_Leadtime, {"FG Part Number"},
+				        fg_Part_Info, {"FG Part Number"},
+				        "FG_Info", JoinKind.Inner
+				    ),
+				    fact_With_FG_Info = Table.ExpandTableColumn(
+				        fact_Join_FG_Info, "FG_Info",
+				        {"FG Part Description", "Project Name", "Customer"}
+				    ),
+				
+				    // Mỗi project giữ 1 FG: Leadtime lớn nhất, hoà thì Ex'Work lớn nhất, rồi FG Part Number tăng dần
+				    representative_Row_By_Project = Table.Group(
+				        fact_With_FG_Info,
+				        {"Project Name"},
+				        {{
+				            "Representative_Row",
+				            each Table.First(
+				                Table.Sort(_, {
+				                    {"Leadtime", Order.Descending},
+				                    {"Ex'Work", Order.Descending},
+				                    {"FG Part Number", Order.Ascending}
+				                })
+				            ),
+				            type record
+				        }}
+				    ),
+				    expanded_Representative_Row = Table.ExpandRecordColumn(
+				        representative_Row_By_Project, "Representative_Row",
+				        {"FG Part Number", "FG Part Description", "Customer",
+				         "Leadtime", "TransitTime", "Production Days", "Ex'Work"},
+				        {"FG Part Number", "FG Part Description", "Customer",
+				         "Lead Time", "Transit Time", "Production LT", "Ex-Work"}
+				    ),
+				
+				    // Các cột quy đổi sang tuần (thay cho calculated column DAX cũ)
+				    add_Lead_Time_Weeks      = Table.AddColumn(expanded_Representative_Row, "Lead Time W", each [Lead Time] / 7, type number),
+				    add_Transit_Time_Weeks   = Table.AddColumn(add_Lead_Time_Weeks, "Transit Time W", each [Transit Time] / 7, type number),
+				    add_Production_LT_Weeks  = Table.AddColumn(add_Transit_Time_Weeks, "Production LT W", each 4, Int64.Type),
+				    add_Ex_Work_Weeks        = Table.AddColumn(add_Production_LT_Weeks, "Ex-Work W",
+				                                   each [Lead Time W] + [Transit Time W] + [Production LT W], type number),
+				
+				    set_Column_Types = Table.TransformColumnTypes(add_Ex_Work_Weeks, {
+				        {"FG Part Number", type text}, {"FG Part Description", type text},
+				        {"Project Name", type text}, {"Customer", type text},
+				        {"Lead Time", Int64.Type}, {"Transit Time", Int64.Type},
+				        {"Production LT", Int64.Type}, {"Ex-Work", Int64.Type}
+				    }),
+				    #"Renamed Columns" = Table.RenameColumns(set_Column_Types,{{"Lead Time", "Max Lead Time"}, {"Lead Time W", "Max Lead Time W"}, {"Production LT", "Max Production LT"}, {"Production LT W", "Max Production LT W"}, {"Transit Time", "Max Transit Time"}, {"Transit Time W", "Max Transit Time W"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+

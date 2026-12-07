@@ -1,0 +1,144 @@
+table 'Dim_BOM_Cost (2)'
+	lineageTag: c4870d5e-2d64-428d-9898-6579b869682d
+
+	column 'FG Part Num'
+		dataType: string
+		lineageTag: fd4909a0-678e-4eab-991f-9e76d8b91bd9
+		summarizeBy: none
+		sourceColumn: FG Part Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RM Part Num'
+		dataType: string
+		lineageTag: 5ced34b7-c5c4-44a1-889f-e5088290b736
+		summarizeBy: none
+		sourceColumn: RM Part Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column UOMCode
+		dataType: string
+		lineageTag: 90416e1e-fb14-4cec-bb65-c830fc676f43
+		summarizeBy: none
+		sourceColumn: UOMCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Part_IUM
+		dataType: string
+		lineageTag: bd4fd498-3fd6-4b87-8b97-ecaf232d5110
+		summarizeBy: none
+		sourceColumn: Part_IUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column TotalUsagePerTLA
+		dataType: double
+		lineageTag: 36e06c72-2a1c-477e-bc4b-a19d39c59c0f
+		summarizeBy: sum
+		sourceColumn: TotalUsagePerTLA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Total Usage'
+		dataType: double
+		lineageTag: 98feea5f-109e-4cb8-bca7-ef950559f23c
+		summarizeBy: sum
+		sourceColumn: Total Usage
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Total Cost'
+		dataType: double
+		lineageTag: 1eb3ce95-7b2c-410b-98b9-0c7e74fa4654
+		summarizeBy: sum
+		sourceColumn: Total Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SupUnitPrice
+		dataType: double
+		lineageTag: 9abf7292-1f6a-4c6e-839c-fddebf45adb5
+		summarizeBy: sum
+		sourceColumn: SupUnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SupUnitPrice_VND
+		dataType: double
+		lineageTag: a386d932-c366-4d19-af85-ee40f63d9812
+		summarizeBy: sum
+		sourceColumn: SupUnitPrice_VND
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Standard Price'
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: c11ee2ec-b60a-47b2-a737-7b9f15096ce5
+		summarizeBy: sum
+		sourceColumn: Standard Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column OUM_Measure
+		dataType: int64
+		formatString: 0
+		lineageTag: 02153d7a-649f-4619-a5f3-109b0941d512
+		summarizeBy: sum
+		sourceColumn: OUM_Measure
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Final Usage'
+		dataType: double
+		lineageTag: 353ea32b-2797-4473-a828-d19cb449d081
+		summarizeBy: sum
+		sourceColumn: Final Usage
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Final Cost'
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: e565a7d8-d413-43d4-a6bc-d0aab1ca658b
+		summarizeBy: sum
+		sourceColumn: Final Cost
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dim_BOM_Cost (2)' = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query="USE REPORT_DB#(lf);#(lf)#(lf)/* ============================================================#(lf)   // ANCHOR STEP B: #BOM – lọc TRƯỚC, gộp duplicate, UDF chạy SAU 1 lần#(lf)   ============================================================ */#(lf)IF OBJECT_ID('tempdb..#BOM') IS NOT NULL DROP TABLE #BOM;#(lf)SELECT#(lf)    b.TLA,#(lf)    -- b.Assembly,#(lf)    -- b.BOMLevel,#(lf)    b.Component,#(lf)    b.UOMCode,#(lf)    b.Part_IUM,#(lf)    SUM(b.Calculated_TotalUsagePerTLA)  AS TotalUsagePerTLA,#(lf)    CAST(NULL AS DECIMAL(28, 8))        AS TotalUsagePerTLA_IUM#(lf)INTO #BOM#(lf)FROM [REPORT_DB].[dbo].[EWI_BOM_Exclude_BOO_Exploded] b#(lf)-- Join Part master để lấy ClassID#(lf)INNER JOIN KineticLive.dbo.Part p #(lf)    ON  p.PartNum = b.Component #(lf)    AND p.Company = 'EWI'#(lf)WHERE b.Part_InActive   = 0#(lf)  AND b.Part_PhantomBOM = 0#(lf)  AND Part_TypeCode = 'P'#(lf)  AND b.Component      <> 'V0000'#(lf)  AND b.TLA LIKE 'V%'#(lf)--   AND b.Component LIKE 'V%'#(lf)  AND SUBSTRING(b.TLA, 6, 1) IN ('3', '4')#(lf)GROUP BY#(lf)    b.TLA, b.Component, b.UOMCode, b.Part_IUM;#(lf)#(lf)#(lf)UPDATE #BOM#(lf)SET TotalUsagePerTLA_IUM = dbo.ufn_EpicorUOMConvert(#(lf)        'EWI', Component, UOMCode, Part_IUM, TotalUsagePerTLA);#(lf)#(lf)CREATE CLUSTERED INDEX IX_BOM ON #BOM (TLA, Component);#(lf)#(lf)#(lf)CREATE NONCLUSTERED INDEX IX_BOM_Component#(lf)    ON #BOM (Component)#(lf)    INCLUDE (TotalUsagePerTLA_IUM);#(lf)#(lf)#(lf)#(lf)IF OBJECT_ID('tempdb..#SupplierPrice') IS NOT NULL DROP TABLE #SupplierPrice;#(lf)WITH #(lf)supplier_price AS (#(lf)    SELECT *#(lf)    FROM (#(lf)        -- =========================================================#(lf)        -- EWI: giá từ VendPBrk (quantity break), VND → USD#(lf)        -- =========================================================#(lf)        SELECT#(lf)            VendPart.Company,#(lf)            VendPart.PartNum,#(lf)            -- Vendor.VendorNum,#(lf)            VendPart.PUM            AS SupPUM,#(lf)            part.IUM                  AS SupIUM,#(lf)            -- VendPart.PricePerCode   AS SupCostPerCode,#(lf)            -- VendPBrk.BreakQty       AS MOQ,#(lf)            CASE #(lf)                WHEN VendPart.CurrencyCode = 'VND' THEN#(lf)                    VendPBrk.PriceModifier / NULLIF((#(lf)                        SELECT TOP 1 CurrentRate#(lf)                        FROM KineticLive.Erp.CurrExRate WITH (NOLOCK)#(lf)                        WHERE Company = 'EWI'#(lf)                          AND SourceCurrCode = 'USD'#(lf)                          AND TargetCurrCode = 'VND'#(lf)                          AND RateGrpCode    = 'SRT'#(lf)                          AND EffectiveDate <= VendPart.EffectiveDate#(lf)                        ORDER BY EffectiveDate DESC#(lf)                    ), 0)#(lf)                ELSE VendPBrk.PriceModifier#(lf)            END AS SupUnitPrice,#(lf)            VendPBrk.PriceModifier AS SupUnitPrice_VND,#(lf)            ROW_NUMBER() OVER (#(lf)                PARTITION BY VendPart.Company, VendPart.PartNum#(lf)                ORDER BY VendPart.EffectiveDate DESC, VendPBrk.PriceModifier DESC#(lf)            ) AS PriceRank#(lf)        FROM KineticLive.dbo.VendPart AS VendPart WITH (NOLOCK)#(lf)        LEFT JOIN KineticLive.dbo.Part AS Part WITH (NOLOCK)#(lf)            ON VendPart.Company = Part.Company#(lf)           AND VendPart.PartNum = Part.PartNum#(lf)        -- LEFT JOIN KineticLive.dbo.Vendor AS Vendor WITH (NOLOCK)             #(lf)        -- ON VendPart.Company   = Vendor.Company           #(lf)        --      AND VendPart.VendorNum = Vendor.VendorNum#(lf)        LEFT JOIN KineticLive.dbo.VendPBrk AS VendPBrk WITH (NOLOCK)#(lf)            ON VendPart.Company       = VendPBrk.Company#(lf)           AND VendPart.PartNum       = VendPBrk.PartNum#(lf)           AND VendPart.OpCode        = VendPBrk.OpCode#(lf)           AND VendPart.PUM           = VendPBrk.PUM#(lf)           AND VendPart.VendorNum     = VendPBrk.VendorNum#(lf)           AND VendPart.EffectiveDate = VendPBrk.EffectiveDate#(lf)        WHERE VendPart.Company = 'EWI'#(lf)          AND VendPart.PartNum LIKE 'V%' #(lf)          AND VendPart.PartNum NOT LIKE 'V000%'#(lf)        --   AND (VendPart.ExpirationDate IS NULL OR VendPart.ExpirationDate >= GETDATE())#(lf)          AND (VendPart.EffectiveDate  IS NULL OR VendPart.EffectiveDate  <= GETDATE())#(lf)          AND VendPBrk.PriceModifier <> 0#(lf)        --   AND VendPart.PartNum = 'V362216503'#(lf)    ) T#(lf)    WHERE PriceRank = 1#(lf))#(lf)#(lf)SELECT *, CAST(NULL AS DECIMAL(28, 8)) AS Price_IUM #(lf)INTO #SupplierPrice #(lf)FROM supplier_price#(lf)#(lf)#(lf)UPDATE #SupplierPrice#(lf)SET Price_IUM = dbo.ufn_EpicorUOMConvert(#(lf)        'EWI', PartNum, SupIUM, SupPUM, SupUnitPrice);#(lf)#(lf)#(lf)CREATE CLUSTERED INDEX IX_SP ON #SupplierPrice (PartNum, SupUnitPrice);#(lf)CREATE NONCLUSTERED INDEX IX_SP_PartNum#(lf)    ON #SupplierPrice (PartNum)#(lf)    INCLUDE (SupUnitPrice);#(lf)#(lf)#(lf)#(lf)-- SELECT TOP 10 * FROM #SupplierPrice WHERE Partnum = 'V800010162'#(lf)#(lf)#(lf)SELECT b.*, TotalUsagePerTLA_IUM * sp.Price_IUM AS TotalCost#(lf), sp.SupUnitPrice, sp.SupUnitPrice_VND,sp.Price_IUM#(lf)FROM #BOM b#(lf)LEFT JOIN #SupplierPrice sp#(lf)    ON b.Component = sp.PartNum#(lf)   AND sp.Company = 'EWI'#(lf)-- WHERE TLA = 'V362230104'#(lf)"]),
+				    #"Renamed Columns" = Table.RenameColumns(Source,{{"TotalCost", "Total Cost"}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Renamed Columns", {"Component"}, #"Dim_Part_IUM_Not_Set_Up (2)", {"Component"}, "Dim_Part_IUM_Not_Set_Up", JoinKind.LeftOuter),
+				    #"Expanded Dim_Part_IUM_Not_Set_Up" = Table.ExpandTableColumn(#"Merged Queries", "Dim_Part_IUM_Not_Set_Up", {"OUM_Measure"}, {"OUM_Measure"}),
+				    #"Added Custom" = Table.AddColumn(#"Expanded Dim_Part_IUM_Not_Set_Up", "Final Usage", each if [OUM_Measure] <> null  then [TotalUsagePerTLA_IUM]/[OUM_Measure] else [TotalUsagePerTLA_IUM]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Final Usage", type number}}),
+				    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Final Cost", each [Price_IUM]*[Final Usage]),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Final Cost", type number}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type1",{{"Price_IUM", "Standard Price"}, {"TotalUsagePerTLA_IUM", "Total Usage"}, {"TLA", "FG Part Num"}, {"Component", "RM Part Num"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

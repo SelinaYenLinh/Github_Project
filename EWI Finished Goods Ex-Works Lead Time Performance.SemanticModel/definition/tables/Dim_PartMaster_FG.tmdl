@@ -1,0 +1,180 @@
+table Dim_PartMaster_FG
+	lineageTag: 6f8222c5-18dd-4c64-a81c-3cdd749996ed
+
+	column Company
+		dataType: string
+		lineageTag: f19c66b6-fbdf-4cd2-9743-929016335398
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	column RefCategory
+		dataType: string
+		lineageTag: 4d978bd3-b2a0-444d-abf0-442b642b2356
+		summarizeBy: none
+		sourceColumn: RefCategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FG Part Number'
+		dataType: string
+		lineageTag: 9ea3292e-62a8-441b-9c2b-74892547075a
+		summarizeBy: none
+		sourceColumn: FG Part Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FG Part Description'
+		dataType: string
+		lineageTag: df77a3fe-2d78-4181-b692-bd3037930d8e
+		summarizeBy: none
+		sourceColumn: FG Part Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column Project
+		dataType: string
+		lineageTag: cff5e1c2-bfd8-4534-8149-53fb591c3040
+		summarizeBy: none
+		sourceColumn: Project
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer
+		dataType: string
+		lineageTag: edd68965-4d0e-456f-a0e3-3474298630a9
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Project Name'
+		dataType: string
+		lineageTag: 697c6598-24cc-4b6e-9f0f-351963552ee8
+		summarizeBy: none
+		sourceColumn: Project Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Class_Description
+		dataType: string
+		lineageTag: 8e4240b2-d23c-4bc4-9003-8cfe189841da
+		summarizeBy: none
+		sourceColumn: Class_Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead time'
+		dataType: int64
+		formatString: 0
+		lineageTag: 23f1d671-f3ab-4071-858b-f517ef978a0b
+		summarizeBy: sum
+		sourceColumn: Lead time
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Transit Time'
+		dataType: int64
+		formatString: 0
+		lineageTag: 68fd1046-d90f-4046-84f4-b6388d6d7cf9
+		summarizeBy: sum
+		sourceColumn: Transit Time
+
+		annotation SummarizationSetBy = Automatic
+
+	column LeadtimeEffectiveDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 663408b9-18df-41b0-9360-5f74a1b6bc2e
+		summarizeBy: none
+		sourceColumn: LeadtimeEffectiveDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorID
+		dataType: string
+		lineageTag: a58a41a9-4109-4e10-a56b-59023d1b33c5
+		summarizeBy: none
+		sourceColumn: VendorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: 2929ed8e-7b57-44f8-890b-77e797424720
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column MOQ
+		dataType: double
+		lineageTag: bc9792b0-ace4-4e6c-af0b-3d0d75ede5dd
+		summarizeBy: sum
+		sourceColumn: MOQ
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MOQEffectiveDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 33f68c9e-3aad-4fc7-b286-d0e5d6e7ff37
+		summarizeBy: none
+		sourceColumn: MOQEffectiveDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column Buyer
+		dataType: string
+		lineageTag: dcd916bb-be83-468c-8659-aeaff29320e2
+		summarizeBy: none
+		sourceColumn: Buyer
+
+		annotation SummarizationSetBy = Automatic
+
+	column MRPLastRunDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 84df6da1-95c5-4d02-b421-83f3502d3706
+		summarizeBy: none
+		sourceColumn: MRPLastRunDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: 84c44b07-941e-43f3-8099-9a28241f19c3
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Project Name 2' = Dim_PartMaster_FG[Project Name]
+		lineageTag: 7bb2f60a-1cda-4c83-9e05-46fac7753a3b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Project Name 3' = Dim_PartMaster_FG[Project Name]
+		lineageTag: 2b4e3ae0-dda2-46c4-be7d-4aba7ec40b7e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_PartMaster_FG = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query="select#(lf)        distinct p1.Company,#(lf)        p1.RefCategory,#(lf)        p1.PartNum,#(lf)        p1.PartDescription,#(lf)        Userchar2 as [Product],#(lf)        Userchar1 as [Customer],#(lf)        bomcustid_c as [CustomerID],#(lf)        [Userchar1] + '-' + [Userchar2] AS ProjectName,#(lf)        p2.[Description] AS Class_Description,#(lf)        vd.Leadtime,#(lf)        vd.TransitTime,#(lf)        vd.EffectiveDate AS LeadtimeEffectiveDate,#(lf)        v.VendorID,#(lf)        v.Name,#(lf)        MOQ,#(lf)        moq.MOQEffectiveDate,#(lf)        AccountRef AS Buyer,#(lf)        mrp.[MRPLastRunDate]#(lf)    from#(lf)        KineticLive.dbo.Part p1#(lf)        join KineticLive.Erp.PartClass p2 on p1.ClassID = p2.ClassID#(lf)        and p2.Company = 'EWI'#(lf)        LEFT JOIN KineticLive.erp.partplant p ON p1.PartNum = p.PartNum#(lf)        AND p1.Company = p.Company#(lf)        LEFT JOIN KineticLive.erp.vendor v ON p.VendorNum = v.VendorNum#(lf)        AND p.Company = v.Company#(lf)        LEFT JOIN KineticLive.erp.partplant pt ON p1.PartNum = pt.PartNum#(lf)        LEFT JOIN (#(lf)            SELECT#(lf)                PartNum,#(lf)                VendorNum,#(lf)                Leadtime,#(lf)                ISNULL(TransitTime_c, 0) AS TransitTime,#(lf)                EffectiveDate#(lf)            FROM#(lf)                (#(lf)                    SELECT#(lf)                        PartNum,#(lf)                        VendorNum,#(lf)                        Leadtime,#(lf)                        TransitTime_c,#(lf)                        EffectiveDate,#(lf)                        ROW_NUMBER() OVER (#(lf)                            PARTITION BY PartNum,#(lf)                            VendorNum#(lf)                            ORDER BY#(lf)                                EffectiveDate DESC#(lf)                        ) AS RN#(lf)                    FROM#(lf)                        KineticLive.dbo.VendPart WITH (NOLOCK)#(lf)                    WHERE#(lf)                        Company = 'EWI'#(lf)                        AND PartNum LIKE 'V%'#(lf)                        AND (#(lf)                            VendPart.ExpirationDate is null#(lf)                            or VendPart.ExpirationDate >= GETDATE()#(lf)                        ) --   AND EffectiveDate <= CAST(GETDATE() AS DATE)#(lf)                ) T#(lf)            WHERE#(lf)                RN = 1#(lf)        ) vd ON vd.PartNum = p1.PartNum#(lf)        AND vd.VendorNum = v.VendorNum#(lf)        OUTER APPLY (#(lf)            SELECT#(lf)                MIN(vp.BreakQty) AS MOQ,#(lf)                MAX(vp.EffectiveDate) AS MOQEffectiveDate#(lf)            FROM#(lf)                KineticLive.dbo.VendPBrk vp#(lf)            WHERE#(lf)                vp.PartNum = p1.PartNum#(lf)                AND vp.Company = p1.Company#(lf)                AND vp.VendorNum = v.VendorNum#(lf)                AND vp.EffectiveDate = (#(lf)                    SELECT#(lf)                        MAX(vp2.EffectiveDate)#(lf)                    FROM#(lf)                        KineticLive.dbo.VendPBrk vp2#(lf)                    WHERE#(lf)                        vp2.PartNum = vp.PartNum#(lf)                        AND vp2.Company = vp.Company#(lf)                        AND vp2.VendorNum = vp.VendorNum#(lf)                        AND vp2.EffectiveDate <= CAST(GETDATE() AS DATE)#(lf)                )#(lf)        ) moq#(lf)        LEFT JOIN (#(lf)            SELECT#(lf)                PartNum,#(lf)                MAX([MRPLastRunDate]) AS [MRPLastRunDate]#(lf)            FROM#(lf)                KineticLive.erp.partplant#(lf)            WHERE#(lf)                Company = 'EWI'#(lf)            GROUP BY#(lf)                PartNum#(lf)        ) mrp ON p1.PartNum = mrp.PartNum#(lf)    where#(lf)        -- P1.PartNum = 'V006410101'#(lf)        -- AND #(lf)        p1.Company = 'EWI'#(lf)        and p1.partnum like 'V%'#(lf)        and p1.partnum <> 'V0000' -- AND (p2.Description NOT IN ('Pallet', 'Firmware') OR (p1.PartDescription NOT LIKE '%EWI Print'))#(lf)        OR RefCategory = 'PCKG'#(lf)        AND v.Inactive = 0#(lf)#(lf)"]),
+				    #"Renamed Columns" = Table.RenameColumns(Source,{{"PartDescription", "FG Part Description"}, {"ProjectName", "Project Name"}, {"Leadtime", "Lead time"}, {"TransitTime", "Transit Time"}, {"Product", "Project"}, {"PartNum", "FG Part Number"}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each ([FG Part Number] <> "V385330001"))
+				in
+				  #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

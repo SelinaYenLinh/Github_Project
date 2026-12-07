@@ -1,0 +1,221 @@
+table Fact_Leadtime_Snapshot
+	lineageTag: e08f0ea5-8258-4e85-8584-fc7cb0be400b
+
+	column SnapshotAt
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4d685526-d05c-4906-97cf-af3cd7ac6ec6
+		summarizeBy: none
+		sourceColumn: SnapshotAt
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RM Part Number'
+		dataType: string
+		lineageTag: 0227d74e-eb6d-47db-91ba-a99fa94861c2
+		summarizeBy: none
+		sourceColumn: RM Part Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorNum
+		dataType: int64
+		formatString: 0
+		lineageTag: 3881c80c-8f1b-4f39-b999-f5e63aabb3ff
+		summarizeBy: none
+		sourceColumn: VendorNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Effective Date'
+		dataType: dateTime
+		formatString: mm/dd/yy
+		lineageTag: 92871d2b-a89e-46d9-8ff4-7a6d072a3b31
+		summarizeBy: none
+		sourceColumn: Effective Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Lag = RANKX(ALL('Fact_Leadtime_Snapshot'[SnapshotAt]), 'Fact_Leadtime_Snapshot'[SnapshotAt],,DESC,Dense) - 1
+		formatString: 0
+		lineageTag: 659afe22-8031-4591-a6ba-f2787f694906
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag text' = "Lag " & Fact_Leadtime_Snapshot[Lag]
+		lineageTag: 77bf6b65-0532-408e-a24e-4affa9351aae
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 0 LT'
+		dataType: int64
+		formatString: 0
+		lineageTag: e02efd39-7132-468c-a706-4e546dc65859
+		summarizeBy: none
+		sourceColumn: Lag 0 LT
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 1 LT'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b646223-d708-48cf-a77e-0b5444fbf15d
+		summarizeBy: none
+		sourceColumn: Lag 1 LT
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 2 LT'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f1f494b-ea65-4141-a0bb-2f18de916270
+		summarizeBy: none
+		sourceColumn: Lag 2 LT
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 0 vs Lag 1 LT'
+		dataType: int64
+		formatString: 0
+		lineageTag: 033a74e7-2a25-4e12-83df-5cb03b9455aa
+		summarizeBy: none
+		sourceColumn: Lag 0 vs Lag 1 LT
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 1 vs Lag 2 LT'
+		dataType: int64
+		formatString: 0
+		lineageTag: c361df23-310f-4c54-b24b-b7efd277efc2
+		summarizeBy: none
+		sourceColumn: Lag 1 vs Lag 2 LT
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 0'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2095c2de-8171-4379-8662-e69767c7ee2f
+		summarizeBy: none
+		sourceColumn: Lag 0
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 1'
+		dataType: int64
+		formatString: 0
+		lineageTag: b9a41591-a619-43e3-bd9c-a61276caaa52
+		summarizeBy: none
+		sourceColumn: Lag 1
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 2'
+		dataType: int64
+		formatString: 0
+		lineageTag: 444f2bf6-0351-4e4d-9acf-e6e2b5f781e0
+		summarizeBy: none
+		sourceColumn: Lag 2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 0 vs Lag 1 TS'
+		dataType: int64
+		formatString: 0
+		lineageTag: 89b8651f-2ba7-481b-8bf5-855fa57b957b
+		summarizeBy: none
+		sourceColumn: Lag 0 vs Lag 1 TS
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 1 vs Lag 2 TS'
+		dataType: int64
+		formatString: 0
+		lineageTag: a0ba1945-a6a8-4165-b9eb-1206f7758abf
+		summarizeBy: none
+		sourceColumn: Lag 1 vs Lag 2 TS
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 0 vs 1 LT' = Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT]
+		formatString: 0
+		lineageTag: f38b9155-cf3e-46e9-bdd7-42840516065a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lag 1 vs 2 LT' = Fact_Leadtime_Snapshot[Lag 1 vs Lag 2 LT]
+		formatString: 0
+		lineageTag: 076d0778-20ed-4cbf-b1c8-975f24c89d13
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Distribution
+		dataType: string
+		lineageTag: ba24fbd4-112d-4631-af5d-3e6e0402ba5e
+		summarizeBy: none
+		sourceColumn: Distribution
+		sortByColumn: 'Distribution Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Distribution Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: 17af88b6-c023-46e3-b96d-649d5687b6be
+		summarizeBy: none
+		sourceColumn: Distribution Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Change Type' =
+			IF(Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT] > 0, "Increase",
+			IF(Fact_Leadtime_Snapshot[Lag 0 vs 1 LT] < 0, "Decrease", "Unchange"))
+		lineageTag: a642f902-62e9-4abe-9595-0899747b535e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ABS Lag 0 vs Lag 1' = abs(Fact_Leadtime_Snapshot[Lag 0 vs Lag 1 LT])
+		formatString: 0
+		lineageTag: 8177b890-0e1e-44e6-a409-37e9f9c5350f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Leadtime_Snapshot = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query = "#(lf)-- CREATE OR ALTER PROCEDURE dbo.sp_EWI_BOM_Leadtime_Snapshot AS#(lf)#(lf)DECLARE @SnapAt DATETIME2(0) = SYSDATETIME();#(lf)WITH#(lf)CTE_PrimaryVendor AS (#(lf)    -- Vendor chính của từng part, lấy từ PartPlant (theo code tham khảo)#(lf)    SELECT#(lf)        pp.Company,#(lf)        pp.PartNum,#(lf)        pp.VendorNum AS PrimaryVendorNum#(lf)    FROM#(lf)        KineticLive.Erp.PartPlant pp WITH (NOLOCK)#(lf)    WHERE#(lf)        pp.Company = 'EWI'#(lf)),#(lf)Final AS (#(lf)SELECT DISTINCT#(lf)@SnapAt AS SnapshotAt, #(lf)0 AS Lag,#(lf)PartNum, VendorNum, Leadtime, TransitTime, EffectiveDate#(lf)    FROM (#(lf)        SELECT#(lf)            vp.PartNum,#(lf)            vp.VendorNum,#(lf)            xvd.Leadtime,#(lf)            vp.TransitTime_c AS TransitTime,#(lf)            vp.EffectiveDate,#(lf)            ROW_NUMBER() OVER (#(lf)                PARTITION BY vp.PartNum#(lf)                ORDER BY vp.EffectiveDate DESC#(lf)            ) AS RN#(lf)        FROM#(lf)            KineticLive.dbo.VendPart vp WITH (NOLOCK)#(lf)            INNER JOIN CTE_PrimaryVendor pv ON#(lf)                vp.Company = pv.Company#(lf)                AND vp.PartNum = pv.PartNum#(lf)                AND vp.VendorNum = pv.PrimaryVendorNum   -- chỉ giữ vendor chính#(lf)            INNER JOIN KineticLive.Erp.PartXRefVend xvd ON#(lf)                vp.Company = xvd.Company#(lf)                AND vp.PartNum = xvd.PartNum#(lf)                AND vp.VendorNum = xvd.VendorNum#(lf)        WHERE#(lf)            vp.Company = 'EWI'#(lf)            AND vp.PartNum LIKE 'V%'#(lf)    ) t#(lf)    WHERE RN = 1   -- chỉ lấy bản ghi có EffectiveDate mới nhất của vendor chính#(lf)),#(lf)Past_CTE_Lag_1 AS (#(lf)SELECT * FROM (#(lf)SELECT DISTINCT#(lf)SnapshotAt, #(lf)DENSE_RANK() OVER (ORDER BY EOMONTH(SnapshotAt)) AS Lag,#(lf)ROW_NUMBER() OVER (#(lf)            PARTITION BY PartNum, EOMONTH(SnapshotAt)#(lf)            ORDER BY SnapshotAt DESC, Leadtime DESC#(lf)          )                                                         AS RN,#(lf)PartNum, VendorNum, Leadtime, TransitTime, EffectiveDate FROM dbo.EWI_Part_Leadtime_Snapshot#(lf)) t#(lf)WHERE lag = 1 AND RN = 1#(lf)),#(lf)Past_CTE_Lag_2 AS (#(lf)SELECT * FROM (#(lf)SELECT DISTINCT#(lf)SnapshotAt, #(lf)DENSE_RANK() OVER (ORDER BY EOMONTH(SnapshotAt)) AS Lag,#(lf)ROW_NUMBER() OVER (#(lf)            PARTITION BY PartNum, EOMONTH(SnapshotAt)#(lf)            ORDER BY SnapshotAt DESC, Leadtime DESC#(lf)          )                                                         AS RN,#(lf)PartNum, VendorNum, Leadtime, TransitTime, EffectiveDate FROM dbo.EWI_Part_Leadtime_Snapshot#(lf)) t#(lf)WHERE lag = 2 AND RN = 1#(lf)),#(lf)#(lf)Result AS (#(lf)SELECT #(lf)f.PartNum, f.SnapshotAt, #(lf)f.LeadTime AS [Lag 0 LT], f1.Leadtime AS [Lag 1 LT], f2.Leadtime AS [Lag 2 LT], #(lf)f.LeadTime - f1.Leadtime AS [Lag 0 vs Lag 1 LT],#(lf)f1.LeadTime - f2.Leadtime AS [Lag 1 vs Lag 2 LT],#(lf)f.TransitTime AS [Lag 0], f1.TransitTime AS [Lag 1], f2.TransitTime AS [Lag 2], #(lf)f.TransitTime - f1.TransitTime AS [Lag 0 vs Lag 1 TS],#(lf)f1.TransitTime - f2.TransitTime AS [Lag 1 vs Lag 2 TS],#(lf)f.VendorNum, f.EffectiveDate#(lf)FROM Final f#(lf)LEFT JOIN (SELECT * FROM Past_CTE_Lag_1 WHERE Lag = 1) f1 ON f.PartNum = f1.PartNum#(lf)LEFT JOIN (SELECT * FROM Past_CTE_Lag_2 WHERE Lag = 2) f2 ON f.PartNum = f2.PartNum#(lf))#(lf)#(lf)SELECT DISTINCT * FROM Result WHERE ([Lag 0 vs Lag 1 LT] <> 0 OR [Lag 1 vs Lag 2 LT] <> 0 OR [Lag 0 vs Lag 1 TS] <> 0 OR [Lag 1 vs Lag 2 TS] <> 0) #(lf)-- AND PartNum = 'V158410209'"]),
+				    #"Renamed Columns" = Table.RenameColumns(Source,{{"PartNum", "RM Part Number"}, {"EffectiveDate", "Effective Date"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "Distribution", each if [Lag 0 vs Lag 1 LT] < -60 then "Below -60"
+				else if [Lag 0 vs Lag 1 LT] < -30 then "-60 to below -30"
+				else if [Lag 0 vs Lag 1 LT] < 0 then "-30 to below 0"
+				else if [Lag 0 vs Lag 1 LT] < 30 then "0 to below 30"
+				else if [Lag 0 vs Lag 1 LT] < 60 then "30 to below 60"
+				else if [Lag 0 vs Lag 1 LT] < 90 then "60 to below 90"
+				else "90 and above"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Distribution", type text}}),
+				    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Distribution Sort", each if [Lag 0 vs Lag 1 LT] < -60 then 1
+				else if [Lag 0 vs Lag 1 LT] < -30 then 2
+				else if [Lag 0 vs Lag 1 LT] < 0 then 3
+				else if [Lag 0 vs Lag 1 LT] < 30 then 4
+				else if [Lag 0 vs Lag 1 LT] < 60 then 5
+				else if [Lag 0 vs Lag 1 LT] < 90 then 6
+				else 7),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Distribution Sort", Int64.Type}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

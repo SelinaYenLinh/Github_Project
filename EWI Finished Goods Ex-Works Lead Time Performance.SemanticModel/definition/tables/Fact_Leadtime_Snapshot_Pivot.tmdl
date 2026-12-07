@@ -1,0 +1,70 @@
+table Fact_Leadtime_Snapshot_Pivot
+	lineageTag: 5d561ea3-5224-42d2-a712-ca70820d1436
+
+	column 'RM Part Number'
+		dataType: string
+		lineageTag: b4f78b04-f77a-4217-823c-54298405983d
+		summarizeBy: none
+		sourceColumn: RM Part Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column SnapshotAt
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: aabb9263-9a86-494f-afd9-7569ed071d53
+		summarizeBy: none
+		sourceColumn: SnapshotAt
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorNum
+		dataType: int64
+		formatString: 0
+		lineageTag: c613e00b-dec5-4991-a021-b708ff5dfb8b
+		summarizeBy: sum
+		sourceColumn: VendorNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column EffectiveDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0f45b25b-0d64-4c72-8b17-fb0885b2e912
+		summarizeBy: none
+		sourceColumn: EffectiveDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column Attribute
+		dataType: string
+		lineageTag: 243f6ace-1762-4e0c-89bc-ad6381d8a155
+		summarizeBy: none
+		sourceColumn: Attribute
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: int64
+		formatString: 0
+		lineageTag: 189d49dd-04c1-42d5-bbf9-1ef1a91f6d3d
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Leadtime_Snapshot_Pivot = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("ew-azrmsql10.36ca5e8f7a3d.database.windows.net", "REPORT_DB", [Query = "#(lf)-- CREATE OR ALTER PROCEDURE dbo.sp_EWI_BOM_Leadtime_Snapshot AS#(lf)#(lf)DECLARE @SnapAt DATETIME2(0) = SYSDATETIME();#(lf)WITH#(lf)CTE_PrimaryVendor AS (#(lf)    -- Vendor chính của từng part, lấy từ PartPlant (theo code tham khảo)#(lf)    SELECT#(lf)        pp.Company,#(lf)        pp.PartNum,#(lf)        pp.VendorNum AS PrimaryVendorNum#(lf)    FROM#(lf)        KineticLive.Erp.PartPlant pp WITH (NOLOCK)#(lf)    WHERE#(lf)        pp.Company = 'EWI'#(lf)),#(lf)Final AS (#(lf)SELECT DISTINCT#(lf)@SnapAt AS SnapshotAt, #(lf)0 AS Lag,#(lf)PartNum, VendorNum, Leadtime, TransitTime, EffectiveDate#(lf)    FROM (#(lf)        SELECT#(lf)            vp.PartNum,#(lf)            vp.VendorNum,#(lf)            xvd.Leadtime,#(lf)            vp.TransitTime_c AS TransitTime,#(lf)            vp.EffectiveDate,#(lf)            ROW_NUMBER() OVER (#(lf)                PARTITION BY vp.PartNum#(lf)                ORDER BY vp.EffectiveDate DESC#(lf)            ) AS RN#(lf)        FROM#(lf)            KineticLive.dbo.VendPart vp WITH (NOLOCK)#(lf)            INNER JOIN CTE_PrimaryVendor pv ON#(lf)                vp.Company = pv.Company#(lf)                AND vp.PartNum = pv.PartNum#(lf)                AND vp.VendorNum = pv.PrimaryVendorNum   -- chỉ giữ vendor chính#(lf)            INNER JOIN KineticLive.Erp.PartXRefVend xvd ON#(lf)                vp.Company = xvd.Company#(lf)                AND vp.PartNum = xvd.PartNum#(lf)                AND vp.VendorNum = xvd.VendorNum#(lf)        WHERE#(lf)            vp.Company = 'EWI'#(lf)            AND vp.PartNum LIKE 'V%'#(lf)    ) t#(lf)    WHERE RN = 1   -- chỉ lấy bản ghi có EffectiveDate mới nhất của vendor chính#(lf)),#(lf)Past_CTE_Lag_1 AS (#(lf)SELECT * FROM (#(lf)SELECT DISTINCT#(lf)SnapshotAt, #(lf)DENSE_RANK() OVER (ORDER BY EOMONTH(SnapshotAt)) AS Lag,#(lf)ROW_NUMBER() OVER (#(lf)            PARTITION BY PartNum, EOMONTH(SnapshotAt)#(lf)            ORDER BY SnapshotAt DESC, Leadtime DESC#(lf)          )                                                         AS RN,#(lf)PartNum, VendorNum, Leadtime, TransitTime, EffectiveDate FROM dbo.EWI_Part_Leadtime_Snapshot#(lf)) t#(lf)WHERE lag = 1 AND RN = 1#(lf)),#(lf)Past_CTE_Lag_2 AS (#(lf)SELECT * FROM (#(lf)SELECT DISTINCT#(lf)SnapshotAt, #(lf)DENSE_RANK() OVER (ORDER BY EOMONTH(SnapshotAt)) AS Lag,#(lf)ROW_NUMBER() OVER (#(lf)            PARTITION BY PartNum, EOMONTH(SnapshotAt)#(lf)            ORDER BY SnapshotAt DESC, Leadtime DESC#(lf)          )                                                         AS RN,#(lf)PartNum, VendorNum, Leadtime, TransitTime, EffectiveDate FROM dbo.EWI_Part_Leadtime_Snapshot#(lf)) t#(lf)WHERE lag = 2 AND RN = 1#(lf)),#(lf)#(lf)Result AS (#(lf)SELECT #(lf)f.PartNum, f.SnapshotAt, #(lf)f.LeadTime AS [Lag 0 LT], f1.Leadtime AS [Lag 1 LT], f2.Leadtime AS [Lag 2 LT], #(lf)f.LeadTime - f1.Leadtime AS [Lag 0 vs Lag 1 LT],#(lf)f1.LeadTime - f2.Leadtime AS [Lag 1 vs Lag 2 LT],#(lf)f.TransitTime AS [Lag 0], f1.TransitTime AS [Lag 1], f2.TransitTime AS [Lag 2], #(lf)f.TransitTime - f1.TransitTime AS [Lag 0 vs Lag 1 TS],#(lf)f1.TransitTime - f2.TransitTime AS [Lag 1 vs Lag 2 TS],#(lf)f.VendorNum, f.EffectiveDate#(lf)FROM Final f#(lf)LEFT JOIN (SELECT * FROM Past_CTE_Lag_1 WHERE Lag = 1) f1 ON f.PartNum = f1.PartNum#(lf)LEFT JOIN (SELECT * FROM Past_CTE_Lag_2 WHERE Lag = 2) f2 ON f.PartNum = f2.PartNum#(lf))#(lf)#(lf)SELECT DISTINCT * FROM Result WHERE ([Lag 0 vs Lag 1 LT] <> 0 OR [Lag 1 vs Lag 2 LT] <> 0 OR [Lag 0 vs Lag 1 TS] <> 0 OR [Lag 1 vs Lag 2 TS] <> 0) #(lf)-- AND PartNum = 'V158410209'"]),
+				    #"Renamed Columns" = Table.RenameColumns(Source,{{"PartNum", "RM Part Number"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{"Lag 0", "Lag 1", "Lag 2", "Lag 0 vs Lag 1 TS", "Lag 1 vs Lag 2 TS"}),
+				    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Removed Columns", {"RM Part Number", "SnapshotAt", "VendorNum", "EffectiveDate"}, "Attribute", "Value")
+				in
+				    #"Unpivoted Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
